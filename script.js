@@ -598,11 +598,12 @@
 
     let w = 0, h = 0, dpr = 1, particles = [], raf = 0;
     const COLORS = [
-      'rgba(94, 145, 118, 0.18)',
-      'rgba(140, 176, 150, 0.16)',
-      'rgba(201, 180, 140, 0.13)',
-      'rgba(85, 130, 105, 0.12)',
-      'rgba(214, 200, 170, 0.14)'
+      'rgba(72, 140, 100, 0.28)',
+      'rgba(110, 170, 125, 0.24)',
+      'rgba(150, 200, 150, 0.22)',
+      'rgba(60, 120, 85, 0.20)',
+      'rgba(185, 215, 160, 0.22)',
+      'rgba(95, 160, 120, 0.18)'
     ];
 
     function resize() {
@@ -617,22 +618,22 @@
     }
 
     function makeParticle(randomY) {
-      const r = 18 + Math.random() * 46;
+      const r = 22 + Math.random() * 58;
       return {
         x: Math.random() * w,
         y: randomY ? Math.random() * h : h + r + Math.random() * 120,
         r: r,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: -(0.12 + Math.random() * 0.28),
+        vx: (Math.random() - 0.5) * 0.38,
+        vy: -(0.16 + Math.random() * 0.38),
         rot: Math.random() * Math.PI * 2,
-        vr: (Math.random() - 0.5) * 0.006,
+        vr: (Math.random() - 0.5) * 0.008,
         color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        shape: Math.random() > 0.45 ? 'leaf' : 'circle'
+        shape: Math.random() > 0.35 ? 'leaf' : 'circle'
       };
     }
 
     function build() {
-      const count = Math.max(16, Math.min(34, Math.round((w * h) / 52000)));
+      const count = Math.max(22, Math.min(46, Math.round((w * h) / 42000)));
       particles = Array.from({ length: count }, () => makeParticle(true));
     }
 
@@ -729,9 +730,9 @@
           const r = card.getBoundingClientRect();
           const x = (e.clientX - r.left) / r.width;
           const y = (e.clientY - r.top) / r.height;
-          const rx = (0.5 - y) * 5;
-          const ry = (x - 0.5) * 6;
-          card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+          const rx = (0.5 - y) * 10;
+          const ry = (x - 0.5) * 12;
+          card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-8px) scale(1.01)`;
         });
       };
       const onLeave = () => {
