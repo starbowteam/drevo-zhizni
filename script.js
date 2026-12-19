@@ -30,14 +30,14 @@
   const SCHEDULE = [
     { days: ['mon'], event: 'Цигун', time: '16:00', paid: true, program: true },
     { days: ['tue'], event: 'Игры Го и Таврели', time: '9:00', paid: true },
-    { days: ['tue'], event: 'Творческий клуб «Графика»: «Чёрно-белая магия линером»', time: '14:00', paid: true },
+    { days: ['tue'], event: 'Творческий клуб «Графика»: «Черно-белая магия линером»', time: '14:00', paid: true },
     { days: ['tue'], event: 'Мастер-класс «Компьютерная азбука»', time: '10:00', timeNote: 'по записи', paid: false, program: true },
     { days: ['wed'], event: 'Встречи сообщества «Палитра»', time: '15:00', paid: false, program: true },
     { days: ['thu'], event: 'Встречи творческого сообщества «Кудесница»', time: '15:00', paid: false, program: true },
     { days: ['thu'], event: 'Виртуальный концертный зал', time: '17:00', paid: false },
     { days: ['thu'], event: 'Мастер-класс «Компьютерная азбука»', time: '10:00', timeNote: 'по записи', paid: false, program: true },
     { days: ['thu', 'fri'], event: 'Рисование красками', time: '15:00', timeNote: 'день уточнять по телефону библиотеки', paid: true },
-    { days: ['fri'], event: '«Биодинамическое земледелие»', time: '14:00', paid: false },
+    { days: ['fri'], event: '«Биодинамическое земледелие»', time: '14:00', paid: false, program: true },
     { days: ['fri'], event: 'Цигун', time: '16:00', paid: true, program: true },
     { days: ['sun'], dayNote: '2-е и 4-е', event: '«Семейный читаймер»', time: '11:00', paid: false },
     { days: ['sun'], event: 'Творческий клуб «Графика»: «Карандаш для начинающих»', time: '14:00', paid: true },
@@ -53,7 +53,7 @@
     const dayNote = item.dayNote ? `<span class="day-note">${escapeHtml(item.dayNote)}</span>` : '';
     const payTag = `<span class="pay-tag ${item.paid ? 'pay-paid' : 'pay-free'}">${item.paid ? 'Платно' : 'Бесплатно'}</span>`;
     const program = item.program
-      ? `<span class="program-note">${icon('i-leaf')}<span>В рамках программы «Активное долголетие»</span></span>`
+      ? `<span class="program-note">${icon('i-leaf')}<span>В рамках региональной программы «Активное долголетие»</span></span>`
       : '';
     const timeNote = item.timeNote ? `<span class="time-note">${escapeHtml(item.timeNote)}</span>` : '';
     return `
@@ -134,84 +134,57 @@
   }
 
   /* ======================================================================
-     Галереи модальных окон: до 6 фото в каждой.
-     Фото хранятся в Supabase (таблица public.drevo_gallery) и дублируются
-     в localStorage как быстрый кэш; без интернета изменения копятся локально
-     и отправляются в облако, когда связь появится.
+     Галереи модальных окон: до 6 фотографий в каждой.
+     Фотографии хранятся в localStorage этого браузера. У галерей
+     «Семейный читаймер» и «Библиотеки для СВОИх» есть готовые локальные
+     снимки из папки images/.
      ====================================================================== */
+  const GALLERY_PHOTO_RE = /^(?:data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=\s]+|images\/[a-z0-9._-]+\.(?:jpe?g|png|webp|gif))$/i;
+  const isPhotoData = (value) => typeof value === 'string' && value.length < 1500000 && GALLERY_PHOTO_RE.test(value);
+
   const GALLERIES = {
-    svom: { key: 'drevo-life-gallery-v1', alt: 'Фото сообщества «Библиотеки для СВОИх»' },
-    family: { key: 'drevo-life-family-gallery-v1', alt: 'Фото «Семейного читаймера»' }
+    family: { slots: 6, alt: 'Фото «Семейного читаймера»', defaults: Array.from({ length: 6 }, (_, i) => `images/family-${i + 1}.jpg`) },
+    svom: { slots: 6, alt: 'Фото сообщества «Библиотеки для СВОИх»', defaults: Array.from({ length: 6 }, (_, i) => `images/svom-${i + 1}.jpg`) },
+    pencil: { slots: 6, alt: 'Фото мастер-класса «Карандаш для начинающих»' },
+    liner: { slots: 6, alt: 'Фото мастер-класса «Черно-белая магия линером»' },
+    computer: { slots: 3, alt: 'Фото мастер-класса «Компьютерная азбука»' },
+    qigong: { slots: 2, alt: 'Фото занятий цигун' },
+    kudesnitsa: { slots: 6, alt: 'Фото клуба «Кудесница»' },
+    palette: { slots: 6, alt: 'Фото сообщества «Палитра»' },
+    biodynamics: { slots: 2, alt: 'Фото клуба «Биодинамическое земледелие»' }
   };
   const DEFAULT_GALLERY = 'svom';
-  const MAX_PHOTOS = 6;
-  const PHOTO_PATTERN = /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=\s]+$/i;
-  const isPhotoData = (value) => typeof value === 'string' && value.length < 1500000 && PHOTO_PATTERN.test(value);
-
-  const CLOUD = (() => {
-    const cfg = (typeof window !== 'undefined' && window.DREVO_CONFIG) || {};
-    const url = String(cfg.supabaseUrl || '').trim().replace(/\/+$/, '');
-    const key = String(cfg.supabaseKey || '').trim();
-    return url && key ? { url, key, table: String(cfg.galleryTable || 'drevo_gallery'), timeout: 15000 } : null;
-  })();
-
-  async function cloudRequest(path, options = {}) {
-    if (!CLOUD) throw new Error('cloud-not-configured');
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), CLOUD.timeout);
-    try {
-      const response = await window.fetch(`${CLOUD.url}/rest/v1/${path}`, {
-        ...options,
-        headers: {
-          apikey: CLOUD.key,
-          Authorization: `Bearer ${CLOUD.key}`,
-          Accept: 'application/json',
-          ...(options.headers || {})
-        },
-        signal: controller.signal
-      });
-      if (!response.ok) {
-        const detail = await response.text().catch(() => '');
-        throw new Error(`cloud ${response.status}: ${detail.slice(0, 160)}`);
-      }
-      if (response.status === 204) return null;
-      const text = await response.text();
-      return text ? JSON.parse(text) : null;
-    } finally {
-      window.clearTimeout(timer);
-    }
-  }
+  const GALLERY_HINT_TEXT = 'Нажмите на слот, чтобы добавить или заменить фотографию. Снимки сохраняются в этом браузере.';
 
   function normalizeGalleryName(name) {
     return GALLERIES[name] ? name : DEFAULT_GALLERY;
   }
 
+  function galleryStorageKey(name) {
+    return `drevo-gallery-${name}-v1`;
+  }
+
+  function emptyGallery(name) {
+    const config = GALLERIES[name];
+    return Array.from({ length: config.slots }, (_, i) => (config.defaults && config.defaults[i]) || null);
+  }
+
   function loadGallery(name) {
-    const config = GALLERIES[normalizeGalleryName(name)];
+    const config = GALLERIES[name];
     try {
-      const raw = window.localStorage.getItem(config.key);
-      const parsed = raw ? JSON.parse(raw) : [];
-      const list = Array.isArray(parsed) ? parsed : [];
-      return Array.from({ length: MAX_PHOTOS }, (_, i) => (isPhotoData(list[i]) ? list[i] : null));
+      const raw = window.localStorage.getItem(galleryStorageKey(name));
+      if (!raw) return emptyGallery(name);
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return emptyGallery(name);
+      return Array.from({ length: config.slots }, (_, i) => (isPhotoData(parsed[i]) ? parsed[i] : null));
     } catch (error) {
-      return Array.from({ length: MAX_PHOTOS }, () => null);
+      return emptyGallery(name);
     }
   }
 
   const galleries = {};
-  const gallerySync = {};
   Object.keys(GALLERIES).forEach((name) => {
     galleries[name] = loadGallery(name);
-    gallerySync[name] = {
-      status: CLOUD ? 'loading' : 'local',
-      upserts: new Set(),
-      deletes: new Set(),
-      inflight: null,
-      pulling: null,
-      retryTimer: null,
-      loaded: false,
-      revision: 0
-    };
   });
 
   let fileStartIndex = -1;
@@ -242,194 +215,11 @@
   function persistGallery(name) {
     const key = normalizeGalleryName(name);
     try {
-      window.localStorage.setItem(GALLERIES[key].key, JSON.stringify(galleries[key]));
+      window.localStorage.setItem(galleryStorageKey(key), JSON.stringify(galleries[key]));
       return true;
     } catch (error) {
       return false;
     }
-  }
-
-  /* ---------- Статус облачной синхронизации в подсказке под галереей ---------- */
-  const GALLERY_STATUS_TEXT = {
-    loading: 'Загружаем фотографии из облака…',
-    saving: 'Сохраняем фотографии в облаке…',
-    ready: 'Снимки сохраняются в облаке и доступны на всех устройствах; можно перетащить несколько сразу.',
-    offline: 'Нет связи с облаком: изменения пока сохраняются в этом браузере и отправятся автоматически, когда связь появится.',
-    local: 'Снимки сохраняются в вашем браузере и остаются на этом устройстве; можно перетащить несколько сразу.'
-  };
-
-  function updateGalleryStatusUI() {
-    $$('.modal-gallery').forEach((section) => {
-      const grid = $('[data-gallery-grid]', section);
-      const name = normalizeGalleryName(grid ? grid.dataset.galleryGrid : DEFAULT_GALLERY);
-      const state = gallerySync[name].status;
-      const hint = $('.gallery-hint', section);
-      const statusEl = $('[data-gallery-status]', section);
-      if (hint) hint.dataset.state = state;
-      if (statusEl) statusEl.textContent = GALLERY_STATUS_TEXT[state] || GALLERY_STATUS_TEXT.ready;
-    });
-  }
-
-  function setGalleryStatus(name, status) {
-    const sync = gallerySync[name];
-    if (!sync || sync.status === status) return;
-    sync.status = status;
-    updateGalleryStatusUI();
-  }
-
-  /* ---------- Отправка накопленных изменений в Supabase ---------- */
-  function flushGallery(name) {
-    const galleryName = normalizeGalleryName(name);
-    const sync = gallerySync[galleryName];
-    if (!CLOUD) return Promise.resolve(false);
-    if (sync.inflight) return sync.inflight;
-
-    sync.inflight = (async () => {
-      let guard = 0;
-      while (sync.upserts.size || sync.deletes.size) {
-        guard += 1;
-        if (guard > 8) return false;
-        setGalleryStatus(galleryName, 'saving');
-
-        const rows = [];
-        const sent = new Map();
-        Array.from(sync.upserts).forEach((slot) => {
-          const photo = galleries[galleryName][slot];
-          if (isPhotoData(photo)) {
-            rows.push({ gallery: galleryName, slot, photo });
-            sent.set(slot, photo);
-          } else {
-            sync.upserts.delete(slot);
-          }
-        });
-        const deleteSlots = Array.from(sync.deletes).filter((slot) => !sync.upserts.has(slot));
-
-        try {
-          if (rows.length) {
-            await cloudRequest(`${CLOUD.table}?on_conflict=gallery,slot`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
-              body: JSON.stringify(rows)
-            });
-          }
-          sent.forEach((photo, slot) => {
-            /* если за время запроса фото в слоте успели заменить, слот остаётся в очереди */
-            if (galleries[galleryName][slot] === photo) sync.upserts.delete(slot);
-          });
-          if (deleteSlots.length) {
-            await cloudRequest(`${CLOUD.table}?gallery=eq.${encodeURIComponent(galleryName)}&slot=in.(${deleteSlots.join(',')})`, {
-              method: 'DELETE',
-              headers: { Prefer: 'return=minimal' }
-            });
-            deleteSlots.forEach((slot) => {
-              if (!galleries[galleryName][slot]) sync.deletes.delete(slot);
-            });
-          }
-        } catch (error) {
-          sync.inflight = null;
-          setGalleryStatus(galleryName, 'offline');
-          scheduleGalleryRetry(galleryName);
-          return false;
-        }
-      }
-      setGalleryStatus(galleryName, 'ready');
-      return true;
-    })();
-
-    const task = sync.inflight;
-    task.then(() => { if (sync.inflight === task) sync.inflight = null; }, () => { if (sync.inflight === task) sync.inflight = null; });
-    return task;
-  }
-
-  function scheduleGalleryRetry(name) {
-    const galleryName = normalizeGalleryName(name);
-    const sync = gallerySync[galleryName];
-    if (!CLOUD || sync.retryTimer) return;
-    sync.retryTimer = window.setTimeout(() => {
-      sync.retryTimer = null;
-      if (sync.pulling || sync.inflight) { scheduleGalleryRetry(galleryName); return; }
-      flushGallery(galleryName)
-        .then((ok) => (ok ? pullGallery(galleryName) : false))
-        .catch(() => {});
-    }, 7000);
-  }
-
-  /* ---------- Загрузка общей галереи из Supabase ---------- */
-  function pullGallery(name) {
-    const galleryName = normalizeGalleryName(name);
-    const sync = gallerySync[galleryName];
-    if (!CLOUD) {
-      setGalleryStatus(galleryName, 'local');
-      return Promise.resolve(false);
-    }
-    if (sync.pulling) return sync.pulling;
-
-    sync.pulling = (async () => {
-      for (let attempt = 0; attempt < 3; attempt += 1) {
-        /* если есть неотправленные локальные изменения (например, после офлайна) — сначала отправляем их */
-        if (sync.upserts.size || sync.deletes.size) {
-          const pushed = await flushGallery(galleryName);
-          if (!pushed) return false;
-        }
-        if (!sync.loaded) setGalleryStatus(galleryName, 'loading');
-        const revision = sync.revision;
-
-        let rows;
-        try {
-          rows = await cloudRequest(`${CLOUD.table}?select=gallery,slot,photo&gallery=eq.${encodeURIComponent(galleryName)}`);
-        } catch (error) {
-          setGalleryStatus(galleryName, 'offline');
-          scheduleGalleryRetry(galleryName);
-          return false;
-        }
-        /* пока шёл запрос, пользователь успел что-то добавить или удалить — сверяемся заново */
-        if (revision !== sync.revision) continue;
-
-        const remote = Array.from({ length: MAX_PHOTOS }, () => null);
-        (Array.isArray(rows) ? rows : []).forEach((row) => {
-          const slot = Number(row && row.slot);
-          if (Number.isInteger(slot) && slot >= 0 && slot < MAX_PHOTOS && isPhotoData(row.photo)) remote[slot] = row.photo;
-        });
-        const localCount = galleries[galleryName].filter(Boolean).length;
-        const remoteCount = remote.filter(Boolean).length;
-
-        /* Первое подключение: в облаке для этой галереи ещё пусто, а в браузере есть фото — переносим их в облако */
-        if (!sync.loaded && remoteCount === 0 && localCount > 0) {
-          galleries[galleryName].forEach((photo, index) => { if (photo) sync.upserts.add(index); });
-          const ok = await flushGallery(galleryName);
-          if (ok) sync.loaded = true;
-          renderGalleries();
-          return ok;
-        }
-
-        galleries[galleryName] = remote;
-        sync.loaded = true;
-        persistGallery(galleryName);
-        setGalleryStatus(galleryName, 'ready');
-        renderGalleries();
-        return true;
-      }
-      return false;
-    })();
-
-    const task = sync.pulling;
-    task.then(() => { if (sync.pulling === task) sync.pulling = null; }, () => { if (sync.pulling === task) sync.pulling = null; });
-    return task;
-  }
-
-  function syncGalleriesFromCloud() { return;
-    if (!CLOUD) {
-      updateGalleryStatusUI();
-      return;
-    }
-    Object.keys(GALLERIES).forEach((name) => { pullGallery(name).catch(() => {}); });
-  }
-
-  function refreshGalleriesIn(container) { return;
-    if (!CLOUD || !container) return;
-    $$('[data-gallery-grid]', container).forEach((grid) => {
-      pullGallery(grid.dataset.galleryGrid).catch(() => {});
-    });
   }
 
   function slotHTML(name, index) {
@@ -441,7 +231,7 @@
         <div class="photo-slot is-filled" data-slot="${index}">
           <span class="slot-num">${num}</span>
           <button class="photo-slot-pick" type="button" data-slot-pick="${index}" aria-label="Заменить фото ${index + 1}">
-            <img src="${data}" alt="${escapeHtml(config.alt)} — ${index + 1}" loading="lazy">
+            <img src="${data}" alt="${escapeHtml(config.alt)} — фото ${index + 1}" loading="lazy" decoding="async">
           </button>
           <div class="slot-actions">
             <button class="slot-action" type="button" data-slot-pick="${index}" aria-label="Заменить фото ${index + 1}" title="Заменить фото">${icon('i-upload')}</button>
@@ -459,28 +249,24 @@
       </div>`;
   }
 
-  function renderGalleries() { return;
+  function renderGalleries() {
     $$('[data-gallery-grid]').forEach((grid) => {
       const name = normalizeGalleryName(grid.dataset.galleryGrid);
-      grid.innerHTML = galleryInfo(name).list.map((_, index) => slotHTML(name, index)).join('');
-    });
-
-    $$('.modal-gallery').forEach((section) => {
-      const grid = $('[data-gallery-grid]', section);
-      const name = normalizeGalleryName(grid ? grid.dataset.galleryGrid : DEFAULT_GALLERY);
-      const { filled } = galleryInfo(name);
-      const full = filled >= MAX_PHOTOS;
+      const { list, config, filled } = galleryInfo(name);
+      grid.style.setProperty('--gallery-cols', String(Math.min(3, config.slots)));
+      grid.innerHTML = list.map((_, index) => slotHTML(name, index)).join('');
+      const section = grid.closest('.modal-gallery');
+      if (!section) return;
       const countEl = $('[data-gallery-count]', section);
       if (countEl) countEl.textContent = String(filled);
       const quickBtn = $('[data-gallery-quick-add]', section);
+      const full = filled >= config.slots;
       if (quickBtn) {
         quickBtn.disabled = full;
         quickBtn.setAttribute('aria-disabled', full ? 'true' : 'false');
-        quickBtn.title = full ? 'Все 6 мест заполнены — удалите фото, чтобы добавить новое' : 'Добавить фото в свободные места';
+        quickBtn.title = full ? 'Все места заполнены — удалите фото, чтобы добавить новое' : 'Добавить фото в свободные места';
       }
     });
-
-    updateGalleryStatusUI();
   }
 
   function fileToPhotoData(file) {
@@ -519,15 +305,23 @@
   }
 
   function getTargetSlots(name, startIndex) {
-    const { list } = galleryInfo(name);
+    const { list, config } = galleryInfo(name);
     const targets = [];
     if (startIndex < 0) {
-      for (let i = 0; i < MAX_PHOTOS; i += 1) if (!list[i]) targets.push(i);
+      for (let i = 0; i < config.slots; i += 1) if (!list[i]) targets.push(i);
       return targets;
     }
     targets.push(startIndex);
-    for (let i = startIndex + 1; i < MAX_PHOTOS; i += 1) if (!list[i]) targets.push(i);
+    for (let i = startIndex + 1; i < config.slots; i += 1) if (!list[i]) targets.push(i);
     return targets;
+  }
+
+  function slotsWord(count) {
+    const n10 = count % 10;
+    const n100 = count % 100;
+    if (n10 === 1 && n100 !== 11) return 'место';
+    if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return 'места';
+    return 'мест';
   }
 
   async function handleFiles(fileList, startIndex = -1, name = DEFAULT_GALLERY) {
@@ -535,8 +329,7 @@
     if (!files.length) return;
 
     const galleryName = normalizeGalleryName(name);
-    const sync = gallerySync[galleryName];
-    const { list } = galleryInfo(galleryName);
+    const { list, config } = galleryInfo(galleryName);
 
     const usable = files.filter((file) => (file.type && file.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(file.name || ''));
     if (!usable.length) {
@@ -546,7 +339,7 @@
 
     const targets = getTargetSlots(galleryName, startIndex);
     if (!targets.length) {
-      showToast('Все 6 мест уже заполнены. Удалите фотографию, чтобы добавить новую.', true);
+      showToast(`Все ${config.slots} ${slotsWord(config.slots)} уже заполнены. Удалите фотографию, чтобы добавить новую.`, true);
       return;
     }
 
@@ -556,13 +349,11 @@
 
     let added = 0;
     let failed = 0;
-    const changedSlots = [];
     for (let i = 0; i < accepted.length; i += 1) {
       try {
         const dataUrl = await fileToPhotoData(accepted[i]);
         if (isPhotoData(dataUrl)) {
           list[targets[i]] = dataUrl;
-          changedSlots.push(targets[i]);
           added += 1;
         } else {
           failed += 1;
@@ -572,39 +363,16 @@
       }
     }
 
-    if (added > 0) sync.revision += 1;
-    renderGalleries();
-
-    let cloudOk = true;
-    if (added > 0) {
-      changedSlots.forEach((slot) => {
-        sync.deletes.delete(slot);
-        sync.upserts.add(slot);
-      });
-      if (CLOUD) {
-        showToast('Сохраняем фотографии в облаке…', false, 0);
-        cloudOk = await flushGallery(galleryName);
-      }
-    }
     const saved = added > 0 ? persistGallery(galleryName) : true;
+    renderGalleries();
 
     const parts = [];
     if (added === 1) parts.push('Фото добавлено в галерею.');
     if (added > 1) parts.push(`Добавлено фотографий: ${added}.`);
     if (failed > 0) parts.push(`Не удалось открыть файлов: ${failed}. Попробуйте JPG, PNG или WebP.`);
-    if (skipped > 0) {
-      const n10 = skipped % 10;
-      const n100 = skipped % 100;
-      const noun = n10 === 1 && n100 !== 11 ? 'файл' : (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 'файла' : 'файлов');
-      const verb = n10 === 1 && n100 !== 11 ? 'не добавлен' : 'не добавлено';
-      parts.push(`Свободных мест меньше — ещё ${skipped} ${noun} ${verb}.`);
-    }
-    if (added > 0 && CLOUD && !cloudOk) {
-      parts.push('Нет связи с облаком: фото пока сохранено в этом браузере и отправится автоматически, когда связь появится.');
-    } else if (added > 0 && !saved) {
-      parts.push('Браузер не смог сохранить фото надолго: не хватает места в хранилище.');
-    }
-    showToast(parts.join(' ') || 'Готово.', failed > 0 || (CLOUD && added > 0 && !cloudOk && !saved));
+    if (skipped > 0) parts.push(`Свободных мест меньше — ещё ${skipped} файл(ов) не добавлено.`);
+    if (added > 0 && !saved) parts.push('Браузер не смог сохранить фото надолго: не хватает места в хранилище.');
+    showToast(parts.join(' ') || 'Готово.', failed > 0 || (added > 0 && !saved));
   }
 
   function pickFiles(startIndex, name = DEFAULT_GALLERY) {
@@ -612,7 +380,8 @@
     if (!input) return;
     const galleryName = normalizeGalleryName(name);
     if (startIndex < 0 && getTargetSlots(galleryName, -1).length === 0) {
-      showToast('Все 6 мест уже заполнены. Удалите фотографию, чтобы добавить новую.', true);
+      const { config } = galleryInfo(galleryName);
+      showToast(`Все ${config.slots} ${slotsWord(config.slots)} уже заполнены. Удалите фотографию, чтобы добавить новую.`, true);
       return;
     }
     fileStartIndex = startIndex;
@@ -622,36 +391,19 @@
   }
 
   function galleryNameFor(node) {
-    const grid = node.closest ? node.closest('[data-gallery-grid]') : null;
+    const grid = node && node.closest ? node.closest('[data-gallery-grid]') : null;
     return normalizeGalleryName(grid ? grid.dataset.galleryGrid : DEFAULT_GALLERY);
   }
 
   function removeSlotPhoto(removeBtn, index) {
     const name = galleryNameFor(removeBtn);
-    const sync = gallerySync[name];
     galleryInfo(name).list[index] = null;
-    sync.revision += 1;
-    sync.upserts.delete(index);
-    sync.deletes.add(index);
+    const saved = persistGallery(name);
     renderGalleries();
-
-    if (!CLOUD) {
-      const saved = persistGallery(name);
-      showToast(saved ? 'Фото удалено из галереи.' : 'Фото удалено, но браузер не смог обновить хранилище.', !saved);
-      return;
-    }
-
-    flushGallery(name).then((cloudOk) => {
-      persistGallery(name);
-      if (cloudOk) {
-        showToast('Фото удалено из галереи.');
-      } else {
-        showToast('Фото удалено здесь. Нет связи с облаком: удаление повторится автоматически, когда связь появится.', true);
-      }
-    });
+    showToast(saved ? 'Фото удалено из галереи.' : 'Фото удалено, но браузер не смог обновить хранилище.', !saved);
   }
 
-  function initGallery() { return;
+  function initGallery() {
     renderGalleries();
     const input = $('#photo-file-input');
     if (input) {
@@ -664,17 +416,21 @@
     }
 
     document.addEventListener('click', (event) => {
-      const removeBtn = event.target.closest('[data-slot-remove]');
+      const target = event.target;
+      if (!target || !target.closest) return;
+
+      const removeBtn = target.closest('[data-slot-remove]');
       if (removeBtn) {
         event.preventDefault();
         const slot = removeBtn.closest('.photo-slot');
         if (!slot) return;
         const index = Number(slot.dataset.slot);
-        if (Number.isInteger(index) && index >= 0 && index < MAX_PHOTOS) removeSlotPhoto(removeBtn, index);
+        const { config } = galleryInfo(galleryNameFor(removeBtn));
+        if (Number.isInteger(index) && index >= 0 && index < config.slots) removeSlotPhoto(removeBtn, index);
         return;
       }
 
-      const pickBtn = event.target.closest('[data-slot-pick]');
+      const pickBtn = target.closest('[data-slot-pick]');
       if (pickBtn) {
         event.preventDefault();
         const slot = pickBtn.closest('.photo-slot');
@@ -683,7 +439,7 @@
         return;
       }
 
-      const quickBtn = event.target.closest('[data-gallery-quick-add]');
+      const quickBtn = target.closest('[data-gallery-quick-add]');
       if (quickBtn) {
         event.preventDefault();
         if (!quickBtn.disabled) {
@@ -703,17 +459,17 @@
 
     document.addEventListener('dragover', (event) => {
       if (!hasFiles(event)) return;
-      const grid = event.target.closest ? event.target.closest('.gallery-grid') : null;
+      const grid = event.target && event.target.closest ? event.target.closest('.gallery-grid') : null;
       event.preventDefault();
       if (grid) grid.classList.add('is-dragover');
     });
     document.addEventListener('dragleave', (event) => {
-      const grid = event.target.closest ? event.target.closest('.gallery-grid') : null;
+      const grid = event.target && event.target.closest ? event.target.closest('.gallery-grid') : null;
       if (!grid) return;
       if (!grid.contains(event.relatedTarget)) grid.classList.remove('is-dragover');
     });
     document.addEventListener('drop', (event) => {
-      const grid = event.target.closest ? event.target.closest('.gallery-grid') : null;
+      const grid = event.target && event.target.closest ? event.target.closest('.gallery-grid') : null;
       const dt = event.dataTransfer;
       const dropped = dt && dt.files ? Array.from(dt.files) : [];
       if (!grid) {
@@ -726,22 +482,6 @@
       event.preventDefault();
       grid.classList.remove('is-dragover');
       if (dropped.length) handleFiles(dropped, -1, normalizeGalleryName(grid.dataset.galleryGrid));
-    });
-
-    syncGalleriesFromCloud();
-    window.addEventListener('online', () => {
-      Object.keys(GALLERIES).forEach((name) => {
-        const sync = gallerySync[name];
-        if (sync.retryTimer) {
-          window.clearTimeout(sync.retryTimer);
-          sync.retryTimer = null;
-        }
-        if (sync.status === 'offline' || sync.upserts.size || sync.deletes.size) {
-          flushGallery(name)
-            .then((ok) => (ok ? pullGallery(name) : false))
-            .catch(() => {});
-        }
-      });
     });
   }
 
@@ -782,32 +522,30 @@
       ${links.map((link) => `<a class="ext-link" href="${link.href}" target="_blank" rel="noopener noreferrer">${icon('i-globe')}<span>${link.label}</span>${icon('i-arrow-up-right')}</a>`).join('')}
     </div>`;
 
-  const servicePanel = (iconName, title, text, inner) => `
+  const PROGRAM_NOTE = 'В рамках региональной программы «Активное долголетие»';
+
+  const servicePanel = (options) => {
+    const { iconName, title, lead = '', tags = [], inner = '' } = options;
+    return `
     <section class="service-panel">
       <div class="service-panel-head">
         <span class="service-panel-icon">${icon(iconName)}</span>
-        <div>
+        <div class="service-panel-heading">
           <h3>${title}</h3>
-          <p>${text}</p>
+          ${tags.length ? `<div class="program-tags">${tags.map((tag) => `<span class="program-tag">${icon('i-leaf')}<span>${tag}</span></span>`).join('')}</div>` : ''}
+          ${lead ? `<p>${lead}</p>` : ''}
         </div>
       </div>
       ${inner}
     </section>`;
+  };
 
   const modalGalleryHTML = (options = {}) => {
     const name = normalizeGalleryName(options.name || DEFAULT_GALLERY);
-    const defaults = {
-      family: { title: 'Семейный читаймер', subtitle: 'Тёплые встречи для детей и родителей: чтение, творчество и мультсеансы.' },
-      svom: { title: 'Мастерицы «Библиотек для СВОих»', subtitle: 'Плетём маскировочные сети вместе — каждая помощь важна.' }
-    };
-    const preset = defaults[name] || { title: 'Фотографии', subtitle: 'Моменты с занятий и встреч.' };
-    const title = options.title || preset.title;
-    const subtitle = options.subtitle || preset.subtitle;
+    const config = GALLERIES[name];
+    const title = options.title || 'Фотографии';
+    const subtitle = options.subtitle || GALLERY_HINT_TEXT;
     const aria = options.aria || title;
-    const items = Array.from({ length: 6 }, (_, i) => {
-      const n = i + 1;
-      return `<div class="photo-slot is-filled"><img src="images/${name}-${n}.jpg" alt="${escapeHtml(title)} — фото ${n}" loading="lazy" decoding="async"></div>`;
-    }).join('');
     return `
     <section class="modal-gallery" aria-label="${escapeHtml(aria)}">
       <div class="gallery-head">
@@ -815,8 +553,15 @@
           <h3>${escapeHtml(title)}</h3>
           <p>${escapeHtml(subtitle)}</p>
         </div>
+        <div class="gallery-head-actions">
+          <span class="gallery-count"><span data-gallery-count>${galleryInfo(name).filled}</span> из ${config.slots}</span>
+          <button class="gallery-add-btn" type="button" data-gallery-quick-add>
+            ${icon('i-plus')}<span>Добавить фото</span>
+          </button>
+        </div>
       </div>
-      <div class="gallery-grid">${items}</div>
+      <div class="gallery-grid" data-gallery-grid="${escapeHtml(name)}" aria-label="${escapeHtml(title)}: ${config.slots} мест для фотографий"></div>
+      <p class="gallery-hint" data-state="local">${icon('i-info')}<span>${escapeHtml(GALLERY_HINT_TEXT)}</span></p>
     </section>`;
   };
 
@@ -825,7 +570,7 @@
       kicker: 'Блок 01 · Цифровая помощь',
       title: 'Ваш смартфон: помощь рядом',
       iconName: 'i-phone',
-      badges: [{ text: 'Платно', tone: 'paid' }, { text: 'согласно прейскуранту', tone: 'neutral' }],
+      badges: [{ text: 'Платно' }, { text: 'согласно прейскуранту' }],
       hint: 'Уточнить стоимость услуги',
       body: () => `
         <p class="modal-lead">Разберём вашу задачу спокойно, по шагам и без сложных терминов.</p>
@@ -852,7 +597,7 @@
       kicker: 'Блок 02 · Молодёжь 14–22 лет',
       title: 'Пушкинская карта',
       iconName: 'i-card',
-      badges: [{ text: 'Бесплатно', tone: 'free' }, { text: 'по всей России', tone: 'neutral' }],
+      badges: [{ text: 'Бесплатно' }, { text: 'по всей России' }],
       hint: 'Подскажем по оформлению и афише',
       body: () => `
         <p class="modal-lead"><strong>«Пушкинская карта»</strong> — банковская карта, которая открывает доступ к культурным событиям. Оформляется один раз, а пользоваться ею можно в любом регионе страны.</p>
@@ -887,9 +632,9 @@
 
     3: {
       kicker: 'Блок 03 · Работа и учёба',
-      title: 'Предоставление компьютера с доступом в интернет и к СПС «КонсультантПлюс»',
+      title: 'Предоставление компьютера с доступом к сети Интернет и к Справочно-правовой системе «КонсультантПлюс»',
       iconName: 'i-monitor',
-      badges: [{ text: 'ПК и «КонсультантПлюс» — бесплатно', tone: 'free' }, { text: 'Консультация — платно', tone: 'paid' }],
+      badges: [{ text: 'ПК и «КонсультантПлюс» — бесплатно' }, { text: 'Консультация — платно' }],
       hint: 'Уточнить стоимость консультации',
       body: () => `
         <p class="modal-lead">Рабочее место подойдёт для учёбы, работы с документами и поиска правовой информации.</p>
@@ -906,45 +651,56 @@
       kicker: 'Блок 04 · Государственные сервисы',
       title: 'Госуслуги и Добро.РФ',
       iconName: 'i-doc',
-      badges: [{ text: 'Регистрация — бесплатно', tone: 'free' }, { text: 'Работа на портале — по прейскуранту', tone: 'paid' }],
+      badges: [{ text: 'Регистрация — бесплатно' }, { text: 'Работа на портале — по прейскуранту' }],
       hint: 'Подскажем, какие документы понадобятся',
       body: () => `
-        ${servicePanel('i-doc', 'Госуслуги', 'Государственные услуги онлайн: справки, заявления, запись к врачу, налоги и штрафы. Поможем зарегистрироваться, подтвердить учётную запись и найти нужную услугу.', `
-          <div class="info-grid">
-            ${infoCard('i-doc', 'Что можно оформить онлайн', [
-              'Заявление на замену паспорта гражданина РФ.',
-              'Заявление на получение загранпаспорта.',
-              'Запись на приём к врачу.',
-              'Ежемесячные выплаты по уходу за ребёнком.',
-              'Возврат 13% за обучение, лечение и другие социальные расходы.',
-              'Справки, налоги и штрафы.'
-            ])}
-            ${infoCard('i-check', 'Что понадобится', [
-              'Паспорт и СНИЛС.',
-              'Телефон или электронная почта для подтверждения.',
-              'Если доступ уже был — данные старой учётной записи.'
-            ])}
-          </div>
-        `)}
-        ${servicePanel('i-users', 'Добро.рф', 'Платформа волонтёров и добрых дел. Поможем зарегистрироваться, найти мероприятие и откликнуться на первое задание.', `
-          <div class="info-grid">
-            ${infoCard('i-sparkle', 'Чем поможет консультант', [
-              'Создадим профиль волонтёра.',
-              'Поможем найти доброе дело рядом с домом.',
-              'Запишем на мероприятие.',
-              'Поможем стать волонтёром организации и откликнуться на первое задание.'
-            ])}
-            ${infoCard('i-check', 'Что понадобится', [
-              'Телефон или электронная почта для регистрации.',
-              'Подтверждённая учётная запись на Госуслугах — для входа и подтверждения личности.',
-              'Немного свободного времени и желание помогать.'
-            ])}
-          </div>
-        `)}
-        ${linkRow([
-          { label: 'gosuslugi.ru', href: 'https://www.gosuslugi.ru' },
-          { label: 'dobro.ru', href: 'https://dobro.ru' }
-        ])}
+        ${servicePanel({
+          iconName: 'i-doc',
+          title: 'Госуслуги',
+          lead: '«Госуслуги» (официально — Единый портал государственных и муниципальных услуг, сайт gosuslugi.ru) — это государственная информационная система России, созданная для того, чтобы граждане и организации могли получать госуслуги в электронном виде, без личного визита в ведомства и бумажной волокиты.',
+          inner: `
+            ${callout('i-sparkle', 'Главная цель', '<p>Работа на Портале упрощает взаимодействие граждан с государством: вместо того чтобы собирать справки и стоять в очередях, достаточно зайти на сайт или в приложение и подать заявление онлайн.</p>')}
+            <div class="info-grid">
+              ${infoCard('i-doc', 'Что можно сделать через «Госуслуги»', [
+                '<strong>Оформить документы:</strong> заграничный паспорт, водительские права, свидетельства.',
+                '<strong>Получить выплаты и льготы:</strong> пособия, пенсии, налоговые вычеты.',
+                '<strong>Проверить информацию:</strong> штрафы ГИБДД, налоговые задолженности, лицевой счёт в ПФР.',
+                '<strong>Записаться на приём:</strong> к врачу, в ЗАГС, на диспансеризацию.',
+                '<strong>Решить «жизненные ситуации»:</strong> готовые пошаговые сценарии (например, рождение ребёнка, регистрация брака, поступление в вуз), где несколько услуг объединены в один маршрут.'
+              ])}
+              ${infoCard('i-check', 'Как это работает', [
+                'Чтобы начать пользоваться, нужно зарегистрироваться и подтвердить личность — мы вам в этом поможем.',
+                '<strong>Что принести с собой:</strong> паспорт, СНИЛС, телефон (для регистрации или подтверждения личности).',
+                'Если доступ уже есть — данные от учётной записи: логин (номер телефона) и пароль.',
+                'После этого можно подавать заявления онлайн, отслеживать их статус и оплачивать пошлины прямо на сайте.'
+              ])}
+            </div>
+            ${callout('i-phone-call', 'За консультацией обращайтесь к библиотекарю', '<p>Поможем зарегистрироваться, подтвердить личность и найти нужную услугу.</p>')}
+            ${linkRow([{ label: 'gosuslugi.ru — Проще, чем кажется', href: 'https://www.gosuslugi.ru' }])}
+          `
+        })}
+        ${servicePanel({
+          iconName: 'i-users',
+          title: 'Добро.РФ',
+          lead: 'Платформа волонтёров и добрых дел. Поможем зарегистрироваться, найти мероприятие и откликнуться на первое задание.',
+          inner: `
+            ${callout('i-info', 'Вход через Госуслуги', '<p>Зайти на портал Добро.РФ можно через портал Госуслуги — понадобится подтверждённая учётная запись для входа (логин, пароль).</p>')}
+            <div class="info-grid">
+              ${infoCard('i-sparkle', 'Чем поможет консультант', [
+                'Создадим профиль волонтёра.',
+                'Поможем найти доброе дело рядом с домом.',
+                'Запишем на мероприятие.',
+                'Поможем стать волонтёром организации и откликнуться на первое задание.'
+              ])}
+              ${infoCard('i-check', 'Что понадобится', [
+                'Подтверждённая учётная запись на Госуслугах — логин и пароль для входа на Добро.РФ.',
+                'Телефон или электронная почта для регистрации.',
+                'Немного свободного времени и желание помогать.'
+              ])}
+            </div>
+            ${linkRow([{ label: 'dobro.ru', href: 'https://dobro.ru' }])}
+          `
+        })}
         ${priceCard([
           { label: 'Учётная запись на Госуслугах и Добро.РФ: создать, подтвердить, восстановить', value: 'Бесплатно', tone: 'free' },
           { label: 'Работа на портале с целью получения госуслуги', value: 'Оплата согласно прейскуранту', tone: 'paid' }
@@ -956,7 +712,7 @@
       kicker: 'Блок 05 · Семейный досуг',
       title: 'Семейный читаймер',
       iconName: 'i-book',
-      badges: [{ text: 'Вход свободный', tone: 'free' }, { text: '3–7 лет', tone: 'neutral' }],
+      badges: [{ text: 'Вход свободный' }, { text: '3–7 лет' }],
       hint: 'Записаться на «Семейный читаймер»',
       phone: 'primary',
       body: () => `
@@ -984,8 +740,9 @@
         )}
         ${modalGalleryHTML({
           name: 'family',
-          aria: 'Фотографии «Семейного читаймера»',
-          gridAria: 'Галерея «Семейного читаймера»: 6 мест для фотографий'
+          title: 'Фотографии «Семейного читаймера»',
+          subtitle: 'Тёплые встречи для детей и родителей: чтение, творчество и мультсеансы.',
+          aria: 'Фотографии «Семейного читаймера»'
         })}
       `
     },
@@ -994,7 +751,7 @@
       kicker: 'Блок 06 · Афиша недели',
       title: 'Мастер-классы, клубы, концерты',
       iconName: 'i-calendar',
-      badges: [{ text: 'Бесплатно и платно', tone: 'neutral' }, { text: '15 событий в неделю', tone: 'neutral' }],
+      badges: [{ text: 'Бесплатно и платно' }, { text: '15 событий в неделю' }],
       hint: 'Записаться или уточнить расписание',
       body: () => `
         <p class="modal-lead">Выберите день недели, чтобы увидеть только нужные события.</p>
@@ -1010,38 +767,112 @@
       kicker: 'Блок 07 · Сообщество',
       title: 'Библиотеки для СВОих. Маскировочные сети',
       iconName: 'i-heart',
-      badges: [{ text: 'Сообщество', tone: 'neutral' }, { text: 'Материалы уже есть', tone: 'neutral' }],
+      badges: [{ text: 'Сообщество' }, { text: 'Материалы уже есть' }],
       hint: 'Узнать, когда можно присоединиться',
       body: () => `
         <p class="modal-lead">В библиотеке продолжается работа по плетению маскировочных сетей. Маскировочные сети являются жизненно важными для фронта, и потребность в них очень велика. Такие сети буквально спасают жизни. Желающих присоединиться к сообществу ждём в часы работы библиотеки.</p>
         ${callout('i-phone-call', 'Часы работы и участие', `<p>Если планируете прийти впервые, позвоните — подскажем удобное время: <a href="${PHONES.secondary.href}">${PHONES.secondary.label}</a>.</p>`)}
-        ${modalGalleryHTML()}
+        ${modalGalleryHTML({
+          name: 'svom',
+          title: 'Мастерицы «Библиотек для СВОИх»',
+          subtitle: 'Плетём маскировочные сети вместе — каждая помощь важна.',
+          aria: 'Фотографии сообщества «Библиотеки для СВОИх»'
+        })}
       `
     },
+
     8: {
-      kicker: 'Блок 08 · Обучение',
-      title: 'Мастер-класс «Компьютерная азбука»',
-      iconName: 'i-monitor',
-      badges: [{ text: 'Бесплатно' }, { text: 'Для старшего поколения' }],
-      hint: 'Узнать расписание и записаться',
+      kicker: 'Блок 08 · Старшее поколение',
+      title: 'Многофункциональный центр «Активное долголетие»',
+      iconName: 'i-users',
+      badges: [{ text: 'Для старшего поколения' }, { text: '5 направлений' }],
+      hint: 'Уточнить расписание и запись',
       body: () => `
-        <p class="modal-lead">Понятные занятия по компьютеру и телефону для тех, кто хочет чувствовать себя увереннее в цифровом мире.</p>
-        <div class="info-grid">
-          ${infoCard('i-monitor', 'Чему научим', [
-            'Пользоваться компьютером, мышкой и клавиатурой.',
-            'Отправлять письма и сообщения.',
-            'Находить нужную информацию в интернете.',
-            'Пользоваться Госуслугами и другими полезными сервисами.'
-          ])}
-          ${infoCard('i-check', 'Полезные бытовые навыки', [
-            'Как передать показания счётчиков.',
-            'Как записаться к врачу онлайн.',
-            'Как распечатать документ или сохранить файл.',
-            'Как безопасно пользоваться интернетом.'
-          ])}
-        </div>
-        ${callout('i-sparkle', 'Спокойный темп', '<p>Объясняем простыми словами, без спешки. Можно задавать любые вопросы и повторять шаги столько раз, сколько нужно.</p>')}
-        ${priceCard([{ label: 'Участие в мастер-классе', value: 'Бесплатно', tone: 'free' }], 'Уточняйте дату и время ближайшего занятия по телефону.')}
+        <p class="modal-lead"><strong>Многофункциональный центр «Активное долголетие»</strong> — организация культурного досуга пожилых ангарчан. Выберите направление, чтобы узнать расписание, стоимость и условия участия.</p>
+        ${servicePanel({
+          iconName: 'i-monitor',
+          title: 'Мастер-класс «Компьютерная азбука»',
+          tags: [PROGRAM_NOTE],
+          lead: 'Это вводный курс для начинающих, направленный на обучение базовой компьютерной грамотности. Занятия предназначены для тех, кто хочет научиться уверенно пользоваться современной техникой с нуля.',
+          inner: `
+            <div class="info-grid">
+              ${infoCard('i-calendar', 'Когда и запись', [
+                'Вторник и четверг в 10:00.',
+                '<strong>Предварительная запись обязательна</strong> — по телефону <a href="tel:+73955550969">8 (3955) 55-09-69</a>.'
+              ])}
+              ${infoCard('i-card', 'Стоимость', ['Бесплатно.'])}
+              ${infoCard('i-monitor', 'Чему научим', [
+                'Пользоваться компьютером, мышкой и клавиатурой.',
+                'Отправлять письма и сообщения.',
+                'Находить нужную информацию в интернете.',
+                'Пользоваться Госуслугами и другими полезными сервисами.'
+              ])}
+              ${infoCard('i-check', 'Полезные бытовые навыки', [
+                'Как передать показания счётчиков.',
+                'Как записаться к врачу онлайн.',
+                'Как распечатать документ или сохранить файл.',
+                'Как безопасно пользоваться интернетом.'
+              ])}
+            </div>
+            ${callout('i-sparkle', 'Спокойный темп', '<p>Объясняем простыми словами, без спешки. Можно задавать любые вопросы и повторять шаги столько раз, сколько нужно.</p>')}
+            ${modalGalleryHTML({ name: 'computer', title: 'Фотографии занятий', subtitle: '«Компьютерная азбука»: как проходят занятия.' })}
+          `
+        })}
+        ${servicePanel({
+          iconName: 'i-sun',
+          title: 'Цигун',
+          tags: ['Для старшего поколения', PROGRAM_NOTE],
+          lead: 'Цигун — это древняя китайская оздоровительная практика, сочетающая плавные движения, глубокое дыхание и концентрацию внимания. Гимнастика не требует специальной физической подготовки, при этом помогает бережно укрепить суставы и позвоночник, снять напряжение, улучшить координацию и зарядиться бодростью.',
+          inner: `
+            <div class="info-grid">
+              ${infoCard('i-calendar', 'Когда', ['Понедельник и пятница в 16:00.'])}
+              ${infoCard('i-card', 'Стоимость', ['Платно. Подробную информацию о стоимости можно узнать по телефону <a href="tel:+73955550969">8 (3955) 55-09-69</a>.'])}
+            </div>
+            ${callout('i-heart', 'Будем рады видеть вас', '<p>Будем рады видеть вас в нашей библиотеке!</p>')}
+            ${modalGalleryHTML({ name: 'qigong', title: 'Фотографии занятий', subtitle: 'Цигун — плавные движения и глубокое дыхание.' })}
+          `
+        })}
+        ${servicePanel({
+          iconName: 'i-heart',
+          title: 'Клуб рукоделия «Кудесница»',
+          tags: [PROGRAM_NOTE],
+          lead: 'Если вы любите творить своими руками, ищете вдохновение и хотите найти единомышленниц — приходите к нам! На встречах участницы обмениваются идеями, создают уникальные изделия ручной работы и делятся секретами мастерства. Мы — уютное сообщество, где каждый может окунуться в мир творчества и тепла.',
+          inner: `
+            <div class="info-grid">
+              ${infoCard('i-calendar', 'Когда', ['Каждый четверг в 15:00.'])}
+              ${infoCard('i-card', 'Стоимость', ['Бесплатно.'])}
+            </div>
+            ${callout('i-sparkle', 'Присоединяйтесь', '<p>Присоединяйтесь — будем рады новым идеям и рукодельницам!</p>')}
+            ${modalGalleryHTML({ name: 'kudesnitsa', title: 'Фотографии клуба', subtitle: 'Работы участниц и встречи клуба «Кудесница».' })}
+          `
+        })}
+        ${servicePanel({
+          iconName: 'i-palette',
+          title: 'Сообщество активных ангарчан «серебряного возраста» «Палитра»',
+          tags: [PROGRAM_NOTE],
+          lead: 'Сообщество «Палитра» объединяет активных ангарчан «серебряного возраста». В читальном зале ЦГБ для них проходят видеолектории о музыке и живописи, литературе и кино. Участники посещают концерты и спектакли, музеи и выставки, путешествуют по Иркутской области, бывают в других городах и даже за границей. Цель одна — узнавать новое, приобщаться к прекрасному, обогащать духовный мир и учиться ещё сильнее любить жизнь.',
+          inner: `
+            <div class="info-grid">
+              ${infoCard('i-calendar', 'Когда', ['Каждую среду в 15:00.'])}
+              ${infoCard('i-card', 'Вход', ['Свободный.'])}
+            </div>
+            ${callout('i-heart', 'Присоединяйтесь', '<p>Присоединяйтесь!</p>')}
+            ${modalGalleryHTML({ name: 'palette', title: 'Фотографии сообщества', subtitle: 'Встречи, поездки и культурные события «Палитры».' })}
+          `
+        })}
+        ${servicePanel({
+          iconName: 'i-leaf',
+          title: 'Клуб «Биодинамическое земледелие»',
+          tags: [PROGRAM_NOTE],
+          lead: 'Многофункциональный центр активного долголетия на базе Центральной городской библиотеки Ангарска приглашает всех, кто желает выращивать на своих садовых участках по-настоящему здоровые и питательные продукты — овощи, фрукты, ягоды.',
+          inner: `
+            <div class="info-grid">
+              ${infoCard('i-calendar', 'Когда', ['Каждую пятницу в 14:00.'])}
+              ${infoCard('i-card', 'Вход', ['Свободный.'])}
+            </div>
+            ${modalGalleryHTML({ name: 'biodynamics', title: 'Фотографии клуба', subtitle: 'Встречи клуба «Биодинамическое земледелие».' })}
+          `
+        })}
       `
     },
 
@@ -1059,14 +890,68 @@
             'Театральные постановки и творческие встречи.',
             'Познавательные культурные программы.'
           ])}
-          ${infoCard('i-calendar', 'Как попасть', [
-            'Показы проходят по расписанию библиотеки.',
-            'Уточнить ближайший показ можно по телефону.',
-            'Вход свободный.'
+          ${infoCard('i-calendar', 'Когда проходят показы', [
+            '<strong>По четвергам в 17:00.</strong>',
+            '<strong>По воскресеньям в 13:00 (для детей) и в 15:00.</strong>'
           ])}
+          ${infoCard('i-info', 'Где узнать расписание', [
+            'В наших социальных сетях.',
+            'На сайте <a href="https://cbs-angarsk.ru" target="_blank" rel="noopener noreferrer">cbs-angarsk.ru</a>.',
+            'У библиотекаря.'
+          ], { full: true })}
         </div>
-        ${linkRow([{ label: 'Афиша Культура.РФ', href: 'https://www.culture.ru/afisha' }])}
+        ${linkRow([
+          { label: 'cbs-angarsk.ru', href: 'https://cbs-angarsk.ru' },
+          { label: 'Афиша Культура.РФ', href: 'https://www.culture.ru/afisha' }
+        ])}
         ${priceCard([{ label: 'Просмотр в виртуальном концертном зале', value: 'Бесплатно', tone: 'free' }])}
+      `
+    },
+
+    10: {
+      kicker: 'Блок 10 · Творчество',
+      title: 'Творческий клуб «Графика» приглашает…',
+      iconName: 'i-palette',
+      badges: [{ text: 'Платно' }, { text: '300 ₽' }, { text: 'Обязательная запись' }],
+      hint: 'Записаться на мастер-класс',
+      body: () => `
+        <p class="modal-lead">Творческий клуб «Графика» приглашает на мастер-классы для начинающих. Опыт не нужен — нужно только желание!</p>
+        ${servicePanel({
+          iconName: 'i-palette',
+          title: 'Мастер-класс «Карандаш для начинающих»',
+          lead: 'Хотите рисовать, но кажется, что это «не для вас»? Давайте проверим! Карандаш — самый простой и честный инструмент художника. На занятии вы поймёте, как держать его правильно, как строить форму, добавлять тень и превращать простые линии в объёмный рисунок. Без сложной теории — только практика, понятные объяснения и поддержка.',
+          inner: `
+            <div class="info-grid">
+              ${infoCard('i-users', 'Для кого', ['Для тех, кто начинает с нуля или хочет освежить базовые навыки. Опыт не нужен — нужно только желание.'])}
+              ${infoCard('i-card', 'Что взять с собой', ['Карандаш 2В.', 'Бумага (лист А4).', 'Ластик.'])}
+              ${infoCard('i-calendar', 'Когда', ['Каждое воскресенье в 14:00.'])}
+              ${infoCard('i-phone-call', 'Стоимость и запись', ['300 ₽.', 'Обязательная запись по телефону: <a href="tel:+73955550969">+7 (3955) 55-09-69</a>.'])}
+            </div>
+            ${callout('i-sparkle', 'Приходите, будет интересно!', '<p>Ждём вас в творческом клубе «Графика».</p>')}
+            ${modalGalleryHTML({ name: 'pencil', title: 'Фотографии мастер-класса', subtitle: '«Карандаш для начинающих»: работы участников и атмосфера занятия.' })}
+          `
+        })}
+        ${servicePanel({
+          iconName: 'i-palette',
+          title: 'Мастер-класс «Черно-белая магия линером»',
+          lead: 'Одна линия — и уже искусство. Приглашаем на мастер-класс, где черное и белое превращаются в выразительную графику. Линер — это не просто ручка, а инструмент, который учит видеть форму, ритм и характер рисунка.',
+          inner: `
+            <div class="info-grid">
+              ${infoCard('i-sparkle', 'На занятии вы', [
+                'Освоите базовые приёмы работы линером.',
+                'Научитесь строить композицию и создавать контраст.',
+                'Попробуете разные виды штриховки и фактуры.',
+                'Нарисуете собственную черно-белую работу.'
+              ])}
+              ${infoCard('i-users', 'Для кого', ['Для начинающих и тех, кто хочет попробовать новую графическую технику. Опыт не обязателен — важно желание.'])}
+              ${infoCard('i-card', 'Что взять с собой', ['Линер 1 мм.', 'Маркер 2 мм.', 'Бумага, карандаши, ластик, линейка, мультифорка, ручка.'])}
+              ${infoCard('i-calendar', 'Когда', ['Каждый вторник в 14:00.'])}
+              ${infoCard('i-phone-call', 'Стоимость и запись', ['300 ₽.', 'Обязательная запись по телефону: <a href="tel:+73955550969">+7 (3955) 55-09-69</a>.'], { full: true })}
+            </div>
+            ${callout('i-sparkle', 'Приходите, будет интересно!', '<p>Ждём вас в творческом клубе «Графика».</p>')}
+            ${modalGalleryHTML({ name: 'liner', title: 'Фотографии мастер-класса', subtitle: '«Черно-белая магия линером»: графические работы и встречи клуба.' })}
+          `
+        })}
       `
     }
   };
@@ -1130,7 +1015,6 @@
     if (foot) foot.innerHTML = modalFootHTML(service.hint, service.phone);
 
     renderGalleries();
-    refreshGalleriesIn(modal);
 
     modal.hidden = false;
     modal.setAttribute('aria-hidden', 'false');
@@ -1180,7 +1064,7 @@
 
   function handleBlockHash() {
     const hash = window.location.hash;
-    const match = hash.match(/^#block-([1-9])$/);
+    const match = hash.match(/^#block-(\d{1,2})$/);
     if (match) {
       openModal(match[1], null, { updateHash: false });
     } else if (modal && !modal.hidden && modal.classList.contains('is-open')) {
