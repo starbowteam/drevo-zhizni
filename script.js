@@ -796,19 +796,25 @@
 
   const modalGalleryHTML = (options = {}) => {
     const name = normalizeGalleryName(options.name || DEFAULT_GALLERY);
-    const title = options.title || 'Фотографии';
-    const subtitle = options.subtitle || 'Моменты с занятий и встреч.';
+    const defaults = {
+      family: { title: 'Семейный читаймер', subtitle: 'Тёплые встречи для детей и родителей: чтение, творчество и мультсеансы.' },
+      svom: { title: 'Мастерицы «Библиотек для СВОих»', subtitle: 'Плетём маскировочные сети вместе — каждая помощь важна.' }
+    };
+    const preset = defaults[name] || { title: 'Фотографии', subtitle: 'Моменты с занятий и встреч.' };
+    const title = options.title || preset.title;
+    const subtitle = options.subtitle || preset.subtitle;
     const aria = options.aria || title;
-    const count = 6;
-    const items = Array.from({ length: count }, (_, i) => {
-      const src = `images/${name}-${i + 1}.jpg`;
-      return `<figure class="gallery-card"><img src="${src}" alt="${escapeHtml(title)} — фото ${i + 1}" loading="lazy" decoding="async"></figure>`;
+    const items = Array.from({ length: 6 }, (_, i) => {
+      const n = i + 1;
+      return `<div class="photo-slot is-filled"><img src="images/${name}-${n}.jpg" alt="${escapeHtml(title)} — фото ${n}" loading="lazy" decoding="async"></div>`;
     }).join('');
     return `
-    <section class="photo-gallery" aria-label="${escapeHtml(aria)}">
+    <section class="modal-gallery" aria-label="${escapeHtml(aria)}">
       <div class="gallery-head">
-        <h3>${escapeHtml(title)}</h3>
-        <p>${escapeHtml(subtitle)}</p>
+        <div>
+          <h3>${escapeHtml(title)}</h3>
+          <p>${escapeHtml(subtitle)}</p>
+        </div>
       </div>
       <div class="gallery-grid">${items}</div>
     </section>`;

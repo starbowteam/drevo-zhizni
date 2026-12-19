@@ -127,6 +127,10 @@
       <circle cx="12" cy="12" r="4"/>
       <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6 6.2 6.2M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>
     </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M10 8.4v7.2l6-3.6-6-3.6Z"/>
+    </symbol>
     <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
       <path d="m6 9 6 6 6-6"/>
     </symbol>
@@ -155,8 +159,6 @@
     </div>
 
     <nav class="mobile-menu" id="mobile-menu" aria-label="Мобильная навигация" hidden>
-      <a href="#services">Услуги</a>
-      <a href="#contacts">Контакты</a>
       <a class="btn btn-primary btn-block" href="tel:+73955550969">
         <svg class="icon" aria-hidden="true"><use href="#i-phone-call"></use></svg>
         8 (3955) 55-09-69
@@ -166,81 +168,286 @@
 
   <main>
     <!-- ===================== HERO ===================== -->
-        <section class="section services" id="services" aria-labelledby="services-title">
-      <div class="section-head">
-        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span>Услуги и занятия</span></p>
-        <h2 class="section-title" id="services-title">Выберите, чем помочь</h2>
-        <p class="section-lead">Нажмите на карточку — откроется подробная информация.</p>
+    <section class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true">
+        <span class="hero-sky"></span>
+        <span class="hero-sun"></span>
+        <span class="hero-glow"></span>
+        <svg class="hero-tree" viewBox="0 0 640 760" fill="none">
+          <circle cx="410" cy="330" r="292" stroke="rgba(255,255,255,.10)" stroke-width="1.2"/>
+          <circle cx="410" cy="330" r="224" stroke="rgba(255,255,255,.11)" stroke-width="1.2" stroke-dasharray="3 10"/>
+          <circle cx="410" cy="330" r="156" stroke="rgba(255,255,255,.08)" stroke-width="1.2"/>
+          <path d="M420 760C424 662 402 592 420 508C432 452 472 404 512 360" stroke="rgba(214,243,228,.34)" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M420 510C382 456 344 414 306 350" stroke="rgba(214,243,228,.30)" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M422 566C462 514 506 498 568 474" stroke="rgba(214,243,228,.26)" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M414 630C380 596 348 590 310 566" stroke="rgba(214,243,228,.22)" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M471 424C486 378 504 350 544 318" stroke="rgba(214,243,228,.24)" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M368 420C350 384 342 350 348 306" stroke="rgba(214,243,228,.22)" stroke-width="2.2" stroke-linecap="round"/>
+          <g fill="#c8eedb">
+            <use href="#leaf-shape" transform="translate(550 320) rotate(48) scale(1.15)" opacity=".72"/>
+            <use href="#leaf-shape" transform="translate(598 288) rotate(78) scale(.9)" opacity=".45"/>
+            <use href="#leaf-shape" transform="translate(506 354) rotate(10) scale(.95)" opacity=".58"/>
+            <use href="#leaf-shape" transform="translate(342 296) rotate(-28) scale(1.15)" opacity=".62"/>
+            <use href="#leaf-shape" transform="translate(372 352) rotate(28) scale(.88)" opacity=".42"/>
+            <use href="#leaf-shape" transform="translate(302 338) rotate(-58) scale(.95)" opacity=".52"/>
+            <use href="#leaf-shape" transform="translate(582 466) rotate(72) scale(1.05)" opacity=".55"/>
+            <use href="#leaf-shape" transform="translate(542 486) rotate(22) scale(.8)" opacity=".4"/>
+            <use href="#leaf-shape" transform="translate(620 430) rotate(96) scale(.78)" opacity=".36"/>
+            <use href="#leaf-shape" transform="translate(304 552) rotate(-74) scale(.95)" opacity=".45"/>
+            <use href="#leaf-shape" transform="translate(332 588) rotate(-22) scale(.8)" opacity=".36"/>
+          </g>
+          <g fill="#9fd9be">
+            <use href="#leaf-shape" transform="translate(446 436) rotate(58) scale(.82)" opacity=".55"/>
+            <use href="#leaf-shape" transform="translate(486 392) rotate(32) scale(.76)" opacity=".42"/>
+            <use href="#leaf-shape" transform="translate(390 440) rotate(-34) scale(.85)" opacity=".46"/>
+            <use href="#leaf-shape" transform="translate(356 382) rotate(-8) scale(.72)" opacity=".36"/>
+            <use href="#leaf-shape" transform="translate(500 548) rotate(82) scale(.7)" opacity=".32"/>
+          </g>
+        </svg>
+        <svg class="leaf-float leaf-float--1" viewBox="-20 -50 40 54" aria-hidden="true"><use href="#leaf-shape" fill="#b9e6d0"/></svg>
+        <svg class="leaf-float leaf-float--2" viewBox="-20 -50 40 54" aria-hidden="true"><use href="#leaf-shape" fill="#e3f5ea"/></svg>
+        <svg class="leaf-float leaf-float--3" viewBox="-20 -50 40 54" aria-hidden="true"><use href="#leaf-shape" fill="#8cccb0"/></svg>
+        <span class="hero-fade"></span>
       </div>
 
-      <div class="block-grid" aria-label="Услуги читального зала">
-        <button class="block-tile" type="button" data-open-block="1" data-tone="mint" aria-haspopup="dialog">
-          <div class="block-tile-top"><span class="tile-num">01</span><span class="tile-badge">Платно</span></div>
-          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></div>
-          <h3 class="tile-title">Ваш смартфон: помощь рядом</h3>
-          <p class="tile-text">Настроим телефон, установим приложения и подскажем, как пользоваться устройством.</p>
-          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-        </button>
-        <button class="block-tile" type="button" data-open-block="2" data-tone="sky" aria-haspopup="dialog">
-          <div class="block-tile-top"><span class="tile-num">02</span><span class="tile-badge">Бесплатно</span></div>
-          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg></div>
-          <h3 class="tile-title">Пушкинская карта</h3>
-          <p class="tile-text">Поможем оформить карту и выбрать события по афише.</p>
-          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-        </button>
-        <button class="block-tile" type="button" data-open-block="3" data-tone="leaf" aria-haspopup="dialog">
-          <div class="block-tile-top"><span class="tile-num">03</span><span class="tile-badge">Бесплатно</span></div>
-          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg></div>
-          <h3 class="tile-title">Компьютер и «КонсультантПлюс»</h3>
-          <p class="tile-text">Рабочее место для учёбы, документов и поиска правовой информации.</p>
-          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-        </button>
-        <button class="block-tile" type="button" data-open-block="4" data-tone="sand" aria-haspopup="dialog">
-          <div class="block-tile-top"><span class="tile-num">04</span><span class="tile-badge">Бесплатно</span></div>
-          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-doc"></use></svg></div>
-          <h3 class="tile-title">Госуслуги и Добро.рф</h3>
-          <p class="tile-text">Регистрация, подтверждение учётной записи и помощь на порталах.</p>
-          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-        </button>
-        <button class="block-tile" type="button" data-open-block="5" data-tone="warm" aria-haspopup="dialog">
-          <div class="block-tile-top"><span class="tile-num">05</span><span class="tile-badge">Свободный вход</span></div>
-          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></div>
-          <h3 class="tile-title">Семейный читаймер</h3>
-          <p class="tile-text">Тёплые встречи для детей 3–7 лет и родителей: чтение, творчество, мультсеанс.</p>
-          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-        </button>
-        <button class="block-tile" type="button" data-open-block="6" data-tone="mint" aria-haspopup="dialog">
-          <div class="block-tile-top"><span class="tile-num">06</span><span class="tile-badge">Афиша</span></div>
-          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></div>
-          <h3 class="tile-title">Мастер-классы, клубы, концерты</h3>
-          <p class="tile-text">Расписание занятий и встреч на неделю — выберите удобный день.</p>
-          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-        </button>
-        <button class="block-tile block-tile--accent" type="button" data-open-block="7" data-tone="olive" aria-haspopup="dialog">
-          <div class="block-tile-top"><span class="tile-num">07</span><span class="tile-badge">Сообщество</span></div>
-          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></div>
-          <h3 class="tile-title">Библиотеки для СВОих. Маскировочные сети</h3>
-          <p class="tile-text">Плетём маскировочные сети вместе — каждая помощь важна.</p>
-          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-        </button>
-        <button class="block-tile" type="button" data-open-block="8" data-tone="sky" aria-haspopup="dialog">
-          <div class="block-tile-top"><span class="tile-num">08</span><span class="tile-badge">Бесплатно</span></div>
-          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg></div>
-          <h3 class="tile-title">Мастер-класс «Компьютерная азбука»</h3>
-          <p class="tile-text">Понятные занятия для старшего поколения: компьютер, интернет и полезные сервисы.</p>
-          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-        </button>
-        <button class="block-tile" type="button" data-open-block="9" data-tone="plum" aria-haspopup="dialog">
-          <div class="block-tile-top"><span class="tile-num">09</span><span class="tile-badge">Бесплатно</span></div>
-          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></div>
-          <h3 class="tile-title">Виртуальный концертный зал</h3>
-          <p class="tile-text">Концерты и культурные трансляции — можно смотреть прямо в библиотеке.</p>
-          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
-        </button>
+      <div class="container hero-inner">
+        <div class="hero-head">
+          <div class="hero-head-copy">
+            <p class="hero-eyebrow reveal">
+              <span class="hero-eyebrow-dot"></span>
+              Отдел «Читальный зал»
+            </p>
+            <h1 class="hero-heading reveal" style="--delay:.06s">Добро пожаловать в <em>читальный зал</em> Центральной городской библиотеки</h1>
+          </div>
+          <p class="hero-hint reveal" style="--delay:.12s">
+            <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+            <span>Нажмите на любой блок — откроется подробное описание, условия и стоимость.</span>
+          </p>
+        </div>
+
+        <div class="block-grid" id="services" aria-label="Услуги читального зала">
+          <button class="block-tile" type="button" data-open-block="1" data-tone="mint" style="--delay:.06s" aria-haspopup="dialog">
+            <span class="block-tile-top">
+              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></span>
+              <span class="block-tile-num">01</span>
+            </span>
+            <span class="block-tile-body">
+              <span class="block-tile-title">Ваш смартфон: помощь рядом</span>
+              <span class="block-tile-desc">Приложения, перенос фото, печать документа с телефона</span>
+            </span>
+            <span class="block-tile-foot">
+              <span class="block-tile-badges">
+                <span class="badge badge-paid">Платно</span>
+                <span class="badge badge-neutral">по прейскуранту</span>
+              </span>
+              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
+            </span>
+          </button>
+
+          <button class="block-tile" type="button" data-open-block="2" data-tone="sky" style="--delay:.11s" aria-haspopup="dialog">
+            <span class="block-tile-top">
+              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg></span>
+              <span class="block-tile-num">02</span>
+            </span>
+            <span class="block-tile-body">
+              <span class="block-tile-title">Пушкинская карта</span>
+              <span class="block-tile-desc">Оформление и афиша для молодёжи 14–22 лет</span>
+            </span>
+            <span class="block-tile-foot">
+              <span class="block-tile-badges">
+                <span class="badge badge-free">Бесплатно</span>
+              </span>
+              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
+            </span>
+          </button>
+
+          <button class="block-tile" type="button" data-open-block="3" data-tone="leaf" style="--delay:.16s" aria-haspopup="dialog">
+            <span class="block-tile-top">
+              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg></span>
+              <span class="block-tile-num">03</span>
+            </span>
+            <span class="block-tile-body">
+              <span class="block-tile-title">Предоставление компьютера с доступом в интернет и к СПС «КонсультантПлюс»</span>
+              <span class="block-tile-desc">Компьютер с интернетом и справочно-правовая система</span>
+            </span>
+            <span class="block-tile-foot">
+              <span class="block-tile-badges">
+                <span class="badge badge-free">ПК — бесплатно</span>
+                <span class="badge badge-paid-soft">консультация — платно</span>
+              </span>
+              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
+            </span>
+          </button>
+
+          <button class="block-tile" type="button" data-open-block="4" data-tone="mint" style="--delay:.21s" aria-haspopup="dialog">
+            <span class="block-tile-top">
+              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-doc"></use></svg></span>
+              <span class="block-tile-num">04</span>
+            </span>
+            <span class="block-tile-body">
+              <span class="block-tile-title">Госуслуги и Добро.РФ</span>
+              <span class="block-tile-desc">Учётная запись и государственные услуги онлайн</span>
+            </span>
+            <span class="block-tile-foot">
+              <span class="block-tile-badges">
+                <span class="badge badge-free">Регистрация — бесплатно</span>
+                <span class="badge badge-paid-soft">услуги — платно</span>
+              </span>
+              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
+            </span>
+          </button>
+
+          <button class="block-tile" type="button" data-open-block="5" data-tone="sky" style="--delay:.26s" aria-haspopup="dialog">
+            <span class="block-tile-top">
+              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span>
+              <span class="block-tile-num">05</span>
+            </span>
+            <span class="block-tile-body">
+              <span class="block-tile-title">Семейный читаймер</span>
+              <span class="block-tile-desc">Чтения, творчество и мультсеансы для детей 3–7 лет</span>
+            </span>
+            <span class="block-tile-foot">
+              <span class="block-tile-badges">
+                <span class="badge badge-free">Вход свободный</span>
+              </span>
+              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
+            </span>
+          </button>
+
+          <button class="block-tile" type="button" data-open-block="6" data-tone="leaf" style="--delay:.31s" aria-haspopup="dialog">
+            <span class="block-tile-top">
+              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></span>
+              <span class="block-tile-num">06</span>
+            </span>
+            <span class="block-tile-body">
+              <span class="block-tile-title">Мастер-классы, клубы, концерты</span>
+              <span class="block-tile-desc">15 событий в неделю — с расписанием по дням</span>
+            </span>
+            <span class="block-tile-foot">
+              <span class="block-tile-badges">
+                <span class="badge badge-free">Бесплатно</span>
+                <span class="badge badge-paid-soft">и платно</span>
+              </span>
+              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
+            </span>
+          </button>
+
+          <button class="block-tile block-tile--wide" type="button" data-open-block="7" data-tone="dark" style="--delay:.36s" aria-haspopup="dialog">
+            <span class="block-tile-top">
+              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></span>
+              <span class="block-tile-num">07</span>
+            </span>
+            <span class="block-tile-body">
+              <span class="block-tile-title">Библиотеки для СВОих. Маскировочные сети</span>
+              <span class="block-tile-desc">Плетение маскировочных сетей · ждём в часы работы библиотеки</span>
+            </span>
+            <span class="block-tile-foot">
+              <span class="block-tile-badges">
+                <span class="badge badge-dark">Материалы уже есть</span>
+              </span>
+              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
+            </span>
+          </button>
+
+          <button class="block-tile" type="button" data-open-block="8" data-tone="sky" style="--delay:.41s" aria-haspopup="dialog">
+            <span class="block-tile-top">
+              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg></span>
+              <span class="block-tile-num">08</span>
+            </span>
+            <span class="block-tile-body">
+              <span class="block-tile-title">Мастер-класс «Компьютерная азбука»</span>
+              <span class="block-tile-desc">Понятные занятия для старшего поколения: компьютер, интернет и полезные сервисы</span>
+            </span>
+            <span class="block-tile-foot">
+              <span class="block-tile-badges">
+                <span class="badge badge-free">Бесплатно</span>
+              </span>
+              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
+            </span>
+          </button>
+
+          <button class="block-tile" type="button" data-open-block="9" data-tone="mint" style="--delay:.46s" aria-haspopup="dialog">
+            <span class="block-tile-top">
+              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></span>
+              <span class="block-tile-num">09</span>
+            </span>
+            <span class="block-tile-body">
+              <span class="block-tile-title">Виртуальный концертный зал</span>
+              <span class="block-tile-desc">Концерты, спектакли и культурные трансляции на большом экране в библиотеке</span>
+            </span>
+            <span class="block-tile-foot">
+              <span class="block-tile-badges">
+                <span class="badge badge-free">Бесплатно</span>
+              </span>
+              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
+            </span>
+          </button>
+        </div>
+
+        <section class="social-band reveal" id="social" aria-labelledby="social-title" style="--delay:.42s">
+          <div class="social-head">
+            <div class="social-head-copy">
+              <p class="social-eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg> Сообщества библиотеки</p>
+              <h2 class="social-title" id="social-title">Подписывайтесь на нас <em>в социальных сетях!</em></h2>
+            </div>
+            <p class="social-hint">
+              <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+              <span>Наведите камеру телефона на QR-код или нажмите на карточку, чтобы открыть сообщество.</span>
+            </p>
+          </div>
+
+          <div class="social-grid">
+            <a class="social-card social-card--vk" href="https://vk.ru/club241335387" target="_blank" rel="noopener noreferrer">
+              <span class="social-card-qr">
+                <img src="qr-vk.svg" alt="QR-код: сообщество библиотеки во ВКонтакте" width="240" height="240" loading="lazy">
+              </span>
+              <span class="social-card-body">
+                <span class="social-card-top">
+                  <span class="social-logo social-logo--vk" aria-hidden="true">VK</span>
+                  <span class="social-card-tag">Сообщество</span>
+                </span>
+                <span class="social-card-name">ВКонтакте</span>
+                <span class="social-card-desc">Афиши, фото с занятий и новости библиотеки</span>
+                <span class="social-card-go">Открыть сообщество <span class="social-card-go-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span></span>
+              </span>
+            </a>
+
+            <a class="social-card social-card--ok" href="https://ok.ru/group/70000055020154" target="_blank" rel="noopener noreferrer">
+              <span class="social-card-qr">
+                <img src="qr-ok.svg" alt="QR-код: группа библиотеки в Одноклассниках" width="240" height="240" loading="lazy">
+              </span>
+              <span class="social-card-body">
+                <span class="social-card-top">
+                  <span class="social-logo social-logo--ok" aria-hidden="true">OK</span>
+                  <span class="social-card-tag">Группа</span>
+                </span>
+                <span class="social-card-name">Одноклассники</span>
+                <span class="social-card-desc">Новости библиотеки и общение с читателями</span>
+                <span class="social-card-go">Открыть группу <span class="social-card-go-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span></span>
+              </span>
+            </a>
+
+            <a class="social-card social-card--max" href="https://max.ru/join/JkTgTUV1X1yJbnI7HFlPPXUJ0-z9uA2E2qSPpHkZ4oY" target="_blank" rel="noopener noreferrer">
+              <span class="social-card-qr">
+                <img src="qr-max.svg" alt="QR-код: канал библиотеки в мессенджере MAX" width="240" height="240" loading="lazy">
+              </span>
+              <span class="social-card-body">
+                <span class="social-card-top">
+                  <span class="social-logo social-logo--max" aria-hidden="true">MAX</span>
+                  <span class="social-card-tag">Канал</span>
+                </span>
+                <span class="social-card-name">Канал в MAX</span>
+                <span class="social-card-desc">Анонсы и новости библиотеки в мессенджере MAX</span>
+                <span class="social-card-go">Открыть канал <span class="social-card-go-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span></span>
+              </span>
+            </a>
+          </div>
+        </section>
       </div>
     </section>
 
-<section class="section contacts" id="contacts">
+    <!-- ===================== КОНТАКТЫ ===================== -->
+    <section class="section contacts" id="contacts">
       <div class="container">
         <div class="contact-panel reveal">
           <span class="contact-glow" aria-hidden="true"></span>
@@ -267,6 +474,11 @@
               <span class="contact-item-text"><small>E-mail</small><strong>oit.uzer@yandex.ru</strong></span>
               <svg class="icon contact-item-arrow" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
             </a>
+            <a class="contact-item" href="https://2gis.ru/angarsk/search/Ангарск%2017%20микрорайон%204" target="_blank" rel="noopener noreferrer">
+              <span class="contact-item-icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg></span>
+              <span class="contact-item-text"><small>Как добраться</small><strong>Открыть на карте 2ГИС</strong></span>
+              <svg class="icon contact-item-arrow" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+            </a>
           </div>
         </div>
       </div>
@@ -274,48 +486,7 @@
   </main>
 
   <!-- ===================== ПОДВАЛ ===================== -->
-  
-    <section class="socials" id="socials" aria-label="Мы в соцсетях">
-      <div class="section-head section-head--tight">
-        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span>Мы в соцсетях</span></p>
-        <h2 class="section-title">Сканируйте QR-код</h2>
-        <p class="section-lead">Наведите камеру телефона — откроется наша страница.</p>
-      </div>
-      <div class="social-grid">
-        <div class="social-card">
-          <div class="social-qr"><img src="qr-vk.svg" alt="QR-код ВКонтакте" loading="lazy"></div>
-          <div class="social-meta"><span class="social-name">ВКонтакте</span><span class="social-hint">Новости и афиши</span></div>
-        </div>
-        <div class="social-card">
-          <div class="social-qr"><img src="qr-ok.svg" alt="QR-код Одноклассники" loading="lazy"></div>
-          <div class="social-meta"><span class="social-name">Одноклассники</span><span class="social-hint">Фото и объявления</span></div>
-        </div>
-        <div class="social-card">
-          <div class="social-qr"><img src="qr-max.svg" alt="QR-код MAX" loading="lazy"></div>
-          <div class="social-meta"><span class="social-name">MAX</span><span class="social-hint">Связь и новости</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="map-block" id="map" aria-label="Как нас найти">
-      <div class="section-head section-head--tight">
-        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span>Как нас найти</span></p>
-        <h2 class="section-title">Приходите в читальный зал</h2>
-      </div>
-      <div class="map-card">
-        <div class="map-card-icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg></div>
-        <div class="map-card-body">
-          <p class="map-card-address">г. Ангарск, 17 микрорайон, дом 4</p>
-          <p class="map-card-note">Читальный зал модельной библиотеки «Древо жизни»</p>
-          <div class="map-card-actions">
-            <a class="btn btn-primary" href="https://2gis.ru/angarsk/search/Ангарск%2017%20микрорайон%204" target="_blank" rel="noopener noreferrer">Открыть на карте</a>
-            <a class="btn btn-ghost" href="tel:+73955550969">Позвонить</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-<footer class="site-footer">
+  <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
         <a class="brand" href="#top" aria-label="Модельная библиотека «Древо жизни» — наверх">
@@ -374,7 +545,6 @@
     <div class="noscript-note">Для работы подробных описаний, расписания и галереи включите JavaScript.</div>
   </noscript>
 
-  <script src="config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
