@@ -253,7 +253,6 @@
     $$('[data-gallery-grid]').forEach((grid) => {
       const name = normalizeGalleryName(grid.dataset.galleryGrid);
       const { list, config, filled } = galleryInfo(name);
-      grid.style.setProperty('--gallery-cols', String(Math.min(3, config.slots)));
       grid.innerHTML = list.map((_, index) => slotHTML(name, index)).join('');
       const section = grid.closest('.modal-gallery');
       if (!section) return;
@@ -884,7 +883,7 @@
       hint: 'Уточнить расписание показов',
       body: () => `
         <p class="modal-lead">Виртуальный концертный зал — возможность увидеть концерты, спектакли и культурные программы на большом экране прямо в читальном зале.</p>
-        <div class="info-grid">
+        <div class="info-grid info-grid--three">
           ${infoCard('i-play', 'Что можно посмотреть', [
             'Концерты классической и современной музыки.',
             'Театральные постановки и творческие встречи.',
@@ -898,7 +897,7 @@
             'В наших социальных сетях.',
             'На сайте <a href="https://cbs-angarsk.ru" target="_blank" rel="noopener noreferrer">cbs-angarsk.ru</a>.',
             'У библиотекаря.'
-          ], { full: true })}
+          ])}
         </div>
         ${linkRow([
           { label: 'cbs-angarsk.ru', href: 'https://cbs-angarsk.ru' },
@@ -945,8 +944,7 @@
               ])}
               ${infoCard('i-users', 'Для кого', ['Для начинающих и тех, кто хочет попробовать новую графическую технику. Опыт не обязателен — важно желание.'])}
               ${infoCard('i-card', 'Что взять с собой', ['Линер 1 мм.', 'Маркер 2 мм.', 'Бумага, карандаши, ластик, линейка, мультифорка, ручка.'])}
-              ${infoCard('i-calendar', 'Когда', ['Каждый вторник в 14:00.'])}
-              ${infoCard('i-phone-call', 'Стоимость и запись', ['300 ₽.', 'Обязательная запись по телефону: <a href="tel:+73955550969">+7 (3955) 55-09-69</a>.'], { full: true })}
+              ${infoCard('i-calendar', 'Когда, стоимость и запись', ['Каждый вторник в 14:00.', '300 ₽.', 'Обязательная запись по телефону: <a href="tel:+73955550969">+7 (3955) 55-09-69</a>.'])}
             </div>
             ${callout('i-sparkle', 'Приходите, будет интересно!', '<p>Ждём вас в творческом клубе «Графика».</p>')}
             ${modalGalleryHTML({ name: 'liner', title: 'Фотографии мастер-класса', subtitle: '«Черно-белая магия линером»: графические работы и встречи клуба.' })}
