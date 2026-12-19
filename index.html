@@ -3,477 +3,198 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Модельная библиотека «Древо жизни» — Читальный зал | Услуги и расписание</title>
-  <meta name="description" content="Читальный зал модельной библиотеки «Древо жизни»: помощь со смартфоном, Пушкинская карта, компьютер с доступом в интернет и к СПС «КонсультантПлюс», Госуслуги и Добро.РФ, «Семейный читаймер», мастер-классы и клубы, плетение маскировочных сетей.">
-  <meta name="theme-color" content="#1b5442">
-  <meta property="og:title" content="Модельная библиотека «Древо жизни» — Читальный зал">
-  <meta property="og:description" content="Услуги читального зала: от помощи со смартфоном и Госуслуг до семейных встреч, клубов и сообщества «Библиотеки для СВОИх».">
-  <meta property="og:type" content="website">
+  <title>Древо жизни — модельная библиотека | Читальный зал</title>
+  <meta name="description" content="Читальный зал модельной библиотеки «Древо жизни»: помощь со смартфоном, Пушкинская карта, Госуслуги, Добро.рф, семейный читаймер, мастер-классы, компьютерная азбука, виртуальный концертный зал и сообщество «Библиотеки для СВОих».">
+  <meta name="theme-color" content="#1f5a46">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
   <a class="skip-link" href="#services">Перейти к услугам</a>
 
-  <!-- ===================== SVG-СПРАЙТ ===================== -->
+  <canvas id="bg-canvas" class="bg-canvas" aria-hidden="true"></canvas>
+  <div class="bg-overlay" aria-hidden="true"></div>
+
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <defs>
-      <g id="leaf-shape">
-        <path d="M0 0C-15-10-15-31 0-46C15-31 15-10 0 0Z"/>
-      </g>
+      <g id="leaf-shape"><path d="M0 0C-15-10-15-31 0-46C15-31 15-10 0 0Z"/></g>
     </defs>
-    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M20 4c-8 0-14 4-14 11 0 2.8 2.2 5 5 5 7 0 9-7 9-16Z"/>
-      <path d="M4 20c3-6 7-9 12-12"/>
-    </symbol>
-    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="6.5" y="2.5" width="11" height="19" rx="3"/>
-      <path d="M10 5.5h4M11 18.5h2"/>
-    </symbol>
-    <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="2.5" y="5" width="19" height="14" rx="3"/>
-      <path d="M2.5 9.5h19M6.5 15h4"/>
-    </symbol>
-    <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="2.5" y="4" width="19" height="12.5" rx="2.5"/>
-      <path d="M8 20.5h8M12 16.5v4"/>
-    </symbol>
-    <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M7 3h7l4 4v14H7z"/>
-      <path d="M14 3v4h4"/>
-      <path d="m9.5 13.2 1.8 1.8 3.4-3.6"/>
-    </symbol>
-    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 6.5C10 4.8 7.3 4.3 4 4.5v13c3.3-.2 6 .3 8 2 2-1.7 4.7-2.2 8-2v-13c-3.3-.2-6 .3-8 2Z"/>
-      <path d="M12 6.5v13"/>
-    </symbol>
-    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="5" width="18" height="16" rx="3"/>
-      <path d="M3 10h18M8 3v4M16 3v4"/>
-      <path d="m9 15 2 2 4-4"/>
-    </symbol>
-    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 20.5S4 15.5 4 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5c0 6-8 11-8 11Z"/>
-    </symbol>
-    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M4 12h16M14 6l6 6-6 6"/>
-    </symbol>
-    <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 4v16M6 14l6 6 6-6"/>
-    </symbol>
-    <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M7 17 17 7M8 7h9v9"/>
-    </symbol>
-    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-      <path d="m6 6 12 12M18 6 6 18"/>
-    </symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-      <path d="M12 5v14M5 12h14"/>
-    </symbol>
-    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="4" width="18" height="16" rx="3"/>
-      <circle cx="8.5" cy="9.5" r="1.5"/>
-      <path d="m4 17 5-5 4 4 2-2 5 5"/>
-    </symbol>
-    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m5 12.5 4.5 4.5L19 7.5"/>
-    </symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="9"/>
-      <path d="M12 7v5l3.5 2"/>
-    </symbol>
-    <symbol id="i-phone-call" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M21 16.4v2.6a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 3.2 2 2 0 0 1 3.1 1h2.6a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L6.8 8.8a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 2.1 2.5Z"/>
-    </symbol>
-    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/>
-      <circle cx="12" cy="10" r="2.6"/>
-    </symbol>
-    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="5" width="18" height="14" rx="3"/>
-      <path d="m4 7.5 8 5.5 8-5.5"/>
-    </symbol>
-    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="9" cy="8" r="3.2"/>
-      <path d="M3 20c.4-3.5 2.7-5.5 6-5.5s5.6 2 6 5.5"/>
-      <path d="M16 5.4a3.2 3.2 0 0 1 0 5.9M17.5 14.9c2 .7 3.3 2.4 3.5 5.1"/>
-    </symbol>
-    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 16V4M7 9l5-5 5 5"/>
-      <path d="M4 16v2.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V16"/>
-    </symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>
-    </symbol>
-    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="9"/>
-      <path d="M12 11v5M12 8h.01"/>
-    </symbol>
-    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="9"/>
-      <path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9Z"/>
-    </symbol>
-    <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M11 3c.6 4.5 2.5 6.4 7 7-4.5.6-6.4 2.5-7 7-.6-4.5-2.5-6.4-7-7 4.5-.6 6.4-2.5 7-7Z"/>
-      <path d="M19 15.5c.2 1.5.8 2.1 2.3 2.3-1.5.2-2.1.8-2.3 2.3-.2-1.5-.8-2.1-2.3-2.3 1.5-.2 2.1-.8 2.3-2.3Z"/>
-    </symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="4"/>
-      <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6 6.2 6.2M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>
-    </symbol>
-    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-      <path d="m6 9 6 6 6-6"/>
-    </symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-8 0-14 4-14 11 0 2.8 2.2 5 5 5 7 0 9-7 9-16Z"/><path d="M4 20c3-6 7-9 12-12"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10 5.5h4M11 18.5h2"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 9.5h19M6.5 15h4"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2.5"/><path d="M8 20.5h8M12 16.5v4"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="m9.5 13.2 1.8 1.8 3.4-3.6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.8 7.3 4.3 4 4.5v13c3.3-.2 6 .3 8 2 2-1.7 4.7-2.2 8-2v-13c-3.3-.2-6 .3-8 2Z"/><path d="M12 6.5v13"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4 15.5 4 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5c0 6-8 11-8 11Z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-phone-call" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16.4v2.6a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 1.1 3.2 2 2 0 0 1 3.1 1h2.6a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L6.8 8.8a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 2.1 2.5Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 5.5 8-5.5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.4-3.5 2.7-5.5 6-5.5s5.6 2 6 5.5"/><path d="M16 5.4a3.2 3.2 0 0 1 0 5.9M17.5 14.9c2 .7 3.3 2.4 3.5 5.1"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9Z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3c.6 4.5 2.5 6.4 7 7-4.5.6-6.4 2.5-7 7-.6-4.5-2.5-6.4-7-7 4.5-.6 6.4-2.5 7-7Z"/><path d="M19 15.5c.2 1.5.8 2.1 2.3 2.3-1.5.2-2.1.8-2.3 2.3-.2-1.5-.8-2.1-2.3-2.3 1.5-.2 2.1-.8 2.3-2.3Z"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></symbol>
   </svg>
 
-  <!-- ===================== ШАПКА ===================== -->
   <header class="site-header" id="site-header">
-    <a class="brand" href="#top" aria-label="Модельная библиотека «Древо жизни» — на главную">
-      <span class="brand-mark" aria-hidden="true">
-        <img src="logo.svg" alt="" width="44" height="44">
-      </span>
+    <a class="brand" href="#top" aria-label="Древо жизни — на главную">
+      <span class="brand-mark" aria-hidden="true"><img src="logo.svg" alt="" width="52" height="52"></span>
       <span class="brand-text">
         <strong>Древо жизни</strong>
-        <small>модельная библиотека</small>
+        <span>Модельная библиотека · Читальный зал</span>
       </span>
     </a>
-
-    <nav class="main-nav" aria-label="Основная навигация">
-      <a class="nav-link" href="#services" data-nav="services">Услуги</a>
-      <a class="nav-link" href="#contacts" data-nav="contacts">Контакты</a>
-    </nav>
-
-    <div class="header-actions">
-      <a class="header-call" href="tel:+73955550969" aria-label="Позвонить в читальный зал: 8 (3955) 55-09-69">
-        <svg class="icon" aria-hidden="true"><use href="#i-phone-call"></use></svg>
-        <span>8 (3955) 55-09-69</span>
-      </a>
-      <button class="burger" type="button" id="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-menu">
-        <span></span><span></span><span></span>
-      </button>
+    <div class="header-note" aria-hidden="true">
+      <span class="header-note-dot"></span>
+      <span>г. Ангарск, 17 микрорайон, дом 4</span>
     </div>
-
-    <nav class="mobile-menu" id="mobile-menu" aria-label="Мобильная навигация" hidden>
-      <a href="#services">Услуги</a>
-      <a href="#contacts">Контакты</a>
-      <a class="btn btn-primary btn-block" href="tel:+73955550969">
-        <svg class="icon" aria-hidden="true"><use href="#i-phone-call"></use></svg>
-        8 (3955) 55-09-69
-      </a>
-    </nav>
   </header>
 
-  <main>
-    <!-- ===================== HERO ===================== -->
-    <section class="hero" id="top">
-      <div class="hero-bg" aria-hidden="true">
-        <span class="hero-sky"></span>
-        <span class="hero-sun"></span>
-        <span class="hero-glow"></span>
-        <svg class="hero-tree" viewBox="0 0 640 760" fill="none">
-          <circle cx="410" cy="330" r="292" stroke="rgba(255,255,255,.10)" stroke-width="1.2"/>
-          <circle cx="410" cy="330" r="224" stroke="rgba(255,255,255,.11)" stroke-width="1.2" stroke-dasharray="3 10"/>
-          <circle cx="410" cy="330" r="156" stroke="rgba(255,255,255,.08)" stroke-width="1.2"/>
-          <path d="M420 760C424 662 402 592 420 508C432 452 472 404 512 360" stroke="rgba(214,243,228,.34)" stroke-width="3.2" stroke-linecap="round"/>
-          <path d="M420 510C382 456 344 414 306 350" stroke="rgba(214,243,228,.30)" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M422 566C462 514 506 498 568 474" stroke="rgba(214,243,228,.26)" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M414 630C380 596 348 590 310 566" stroke="rgba(214,243,228,.22)" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M471 424C486 378 504 350 544 318" stroke="rgba(214,243,228,.24)" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M368 420C350 384 342 350 348 306" stroke="rgba(214,243,228,.22)" stroke-width="2.2" stroke-linecap="round"/>
-          <g fill="#c8eedb">
-            <use href="#leaf-shape" transform="translate(550 320) rotate(48) scale(1.15)" opacity=".72"/>
-            <use href="#leaf-shape" transform="translate(598 288) rotate(78) scale(.9)" opacity=".45"/>
-            <use href="#leaf-shape" transform="translate(506 354) rotate(10) scale(.95)" opacity=".58"/>
-            <use href="#leaf-shape" transform="translate(342 296) rotate(-28) scale(1.15)" opacity=".62"/>
-            <use href="#leaf-shape" transform="translate(372 352) rotate(28) scale(.88)" opacity=".42"/>
-            <use href="#leaf-shape" transform="translate(302 338) rotate(-58) scale(.95)" opacity=".52"/>
-            <use href="#leaf-shape" transform="translate(582 466) rotate(72) scale(1.05)" opacity=".55"/>
-            <use href="#leaf-shape" transform="translate(542 486) rotate(22) scale(.8)" opacity=".4"/>
-            <use href="#leaf-shape" transform="translate(620 430) rotate(96) scale(.78)" opacity=".36"/>
-            <use href="#leaf-shape" transform="translate(304 552) rotate(-74) scale(.95)" opacity=".45"/>
-            <use href="#leaf-shape" transform="translate(332 588) rotate(-22) scale(.8)" opacity=".36"/>
-          </g>
-          <g fill="#9fd9be">
-            <use href="#leaf-shape" transform="translate(446 436) rotate(58) scale(.82)" opacity=".55"/>
-            <use href="#leaf-shape" transform="translate(486 392) rotate(32) scale(.76)" opacity=".42"/>
-            <use href="#leaf-shape" transform="translate(390 440) rotate(-34) scale(.85)" opacity=".46"/>
-            <use href="#leaf-shape" transform="translate(356 382) rotate(-8) scale(.72)" opacity=".36"/>
-            <use href="#leaf-shape" transform="translate(500 548) rotate(82) scale(.7)" opacity=".32"/>
-          </g>
-        </svg>
-        <svg class="leaf-float leaf-float--1" viewBox="-20 -50 40 54" aria-hidden="true"><use href="#leaf-shape" fill="#b9e6d0"/></svg>
-        <svg class="leaf-float leaf-float--2" viewBox="-20 -50 40 54" aria-hidden="true"><use href="#leaf-shape" fill="#e3f5ea"/></svg>
-        <svg class="leaf-float leaf-float--3" viewBox="-20 -50 40 54" aria-hidden="true"><use href="#leaf-shape" fill="#8cccb0"/></svg>
-        <span class="hero-fade"></span>
-      </div>
-
-      <div class="container hero-inner">
-        <div class="hero-head">
-          <div class="hero-head-copy">
-            <p class="hero-eyebrow reveal">
-              <span class="hero-eyebrow-dot"></span>
-              Отдел «Читальный зал»
-            </p>
-            <h1 class="hero-heading reveal" style="--delay:.06s">Добро пожаловать в <em>читальный зал</em> Центральной городской библиотеки</h1>
-          </div>
-          <p class="hero-hint reveal" style="--delay:.12s">
-            <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
-            <span>Нажмите на любой блок — откроется подробное описание, условия и стоимость.</span>
-          </p>
-        </div>
-
-        <div class="block-grid" id="services" aria-label="Услуги читального зала">
-          <button class="block-tile" type="button" data-open-block="1" data-tone="mint" style="--delay:.06s" aria-haspopup="dialog">
-            <span class="block-tile-top">
-              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></span>
-              <span class="block-tile-num">01</span>
-            </span>
-            <span class="block-tile-body">
-              <span class="block-tile-title">Ваш смартфон: помощь рядом</span>
-              <span class="block-tile-desc">Приложения, перенос фото, печать документа с телефона</span>
-            </span>
-            <span class="block-tile-foot">
-              <span class="block-tile-badges">
-                <span class="badge badge-paid">Платно</span>
-                <span class="badge badge-neutral">по прейскуранту</span>
-              </span>
-              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
-            </span>
-          </button>
-
-          <button class="block-tile" type="button" data-open-block="2" data-tone="sky" style="--delay:.11s" aria-haspopup="dialog">
-            <span class="block-tile-top">
-              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg></span>
-              <span class="block-tile-num">02</span>
-            </span>
-            <span class="block-tile-body">
-              <span class="block-tile-title">Пушкинская карта</span>
-              <span class="block-tile-desc">Оформление и афиша для молодёжи 14–22 лет</span>
-            </span>
-            <span class="block-tile-foot">
-              <span class="block-tile-badges">
-                <span class="badge badge-free">Бесплатно</span>
-              </span>
-              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
-            </span>
-          </button>
-
-          <button class="block-tile" type="button" data-open-block="3" data-tone="leaf" style="--delay:.16s" aria-haspopup="dialog">
-            <span class="block-tile-top">
-              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg></span>
-              <span class="block-tile-num">03</span>
-            </span>
-            <span class="block-tile-body">
-              <span class="block-tile-title">Предоставление компьютера с доступом в интернет и к СПС «КонсультантПлюс»</span>
-              <span class="block-tile-desc">Компьютер с интернетом и справочно-правовая система</span>
-            </span>
-            <span class="block-tile-foot">
-              <span class="block-tile-badges">
-                <span class="badge badge-free">ПК — бесплатно</span>
-                <span class="badge badge-paid-soft">консультация — платно</span>
-              </span>
-              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
-            </span>
-          </button>
-
-          <button class="block-tile" type="button" data-open-block="4" data-tone="mint" style="--delay:.21s" aria-haspopup="dialog">
-            <span class="block-tile-top">
-              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-doc"></use></svg></span>
-              <span class="block-tile-num">04</span>
-            </span>
-            <span class="block-tile-body">
-              <span class="block-tile-title">Госуслуги и Добро.РФ</span>
-              <span class="block-tile-desc">Учётная запись и государственные услуги онлайн</span>
-            </span>
-            <span class="block-tile-foot">
-              <span class="block-tile-badges">
-                <span class="badge badge-free">Регистрация — бесплатно</span>
-                <span class="badge badge-paid-soft">услуги — платно</span>
-              </span>
-              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
-            </span>
-          </button>
-
-          <button class="block-tile" type="button" data-open-block="5" data-tone="sky" style="--delay:.26s" aria-haspopup="dialog">
-            <span class="block-tile-top">
-              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span>
-              <span class="block-tile-num">05</span>
-            </span>
-            <span class="block-tile-body">
-              <span class="block-tile-title">Семейный читаймер</span>
-              <span class="block-tile-desc">Чтения, творчество и мультсеансы для детей 3–7 лет</span>
-            </span>
-            <span class="block-tile-foot">
-              <span class="block-tile-badges">
-                <span class="badge badge-free">Вход свободный</span>
-              </span>
-              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
-            </span>
-          </button>
-
-          <button class="block-tile" type="button" data-open-block="6" data-tone="leaf" style="--delay:.31s" aria-haspopup="dialog">
-            <span class="block-tile-top">
-              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></span>
-              <span class="block-tile-num">06</span>
-            </span>
-            <span class="block-tile-body">
-              <span class="block-tile-title">Мастер-классы, клубы, концерты</span>
-              <span class="block-tile-desc">15 событий в неделю — с расписанием по дням</span>
-            </span>
-            <span class="block-tile-foot">
-              <span class="block-tile-badges">
-                <span class="badge badge-free">Бесплатно</span>
-                <span class="badge badge-paid-soft">и платно</span>
-              </span>
-              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
-            </span>
-          </button>
-
-          <button class="block-tile block-tile--wide" type="button" data-open-block="7" data-tone="dark" style="--delay:.36s" aria-haspopup="dialog">
-            <span class="block-tile-top">
-              <span class="block-tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></span>
-              <span class="block-tile-num">07</span>
-            </span>
-            <span class="block-tile-body">
-              <span class="block-tile-title">Библиотеки для СВОИх. Маскировочные сети</span>
-              <span class="block-tile-desc">Плетение маскировочных сетей · ждём в часы работы библиотеки</span>
-            </span>
-            <span class="block-tile-foot">
-              <span class="block-tile-badges">
-                <span class="badge badge-dark">Материалы уже есть</span>
-              </span>
-              <span class="block-tile-open">Открыть <span class="block-tile-go"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span></span>
-            </span>
-          </button>
-        </div>
-
-        <section class="social-band reveal" id="social" aria-labelledby="social-title" style="--delay:.42s">
-          <div class="social-head">
-            <div class="social-head-copy">
-              <p class="social-eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg> Сообщества библиотеки</p>
-              <h2 class="social-title" id="social-title">Подписывайтесь на нас <em>в социальных сетях!</em></h2>
-            </div>
-            <p class="social-hint">
-              <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
-              <span>Наведите камеру телефона на QR-код или нажмите на карточку, чтобы открыть сообщество.</span>
-            </p>
-          </div>
-
-          <div class="social-grid">
-            <a class="social-card social-card--vk" href="https://vk.ru/club241335387" target="_blank" rel="noopener noreferrer">
-              <span class="social-card-qr">
-                <img src="qr-vk.svg" alt="QR-код: сообщество библиотеки во ВКонтакте" width="240" height="240" loading="lazy">
-              </span>
-              <span class="social-card-body">
-                <span class="social-card-top">
-                  <span class="social-logo social-logo--vk" aria-hidden="true">VK</span>
-                  <span class="social-card-tag">Сообщество</span>
-                </span>
-                <span class="social-card-name">ВКонтакте</span>
-                <span class="social-card-desc">Афиши, фото с занятий и новости библиотеки</span>
-                <span class="social-card-go">Открыть сообщество <span class="social-card-go-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span></span>
-              </span>
-            </a>
-
-            <a class="social-card social-card--ok" href="https://ok.ru/group/70000055020154" target="_blank" rel="noopener noreferrer">
-              <span class="social-card-qr">
-                <img src="qr-ok.svg" alt="QR-код: группа библиотеки в Одноклассниках" width="240" height="240" loading="lazy">
-              </span>
-              <span class="social-card-body">
-                <span class="social-card-top">
-                  <span class="social-logo social-logo--ok" aria-hidden="true">OK</span>
-                  <span class="social-card-tag">Группа</span>
-                </span>
-                <span class="social-card-name">Одноклассники</span>
-                <span class="social-card-desc">Новости библиотеки и общение с читателями</span>
-                <span class="social-card-go">Открыть группу <span class="social-card-go-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span></span>
-              </span>
-            </a>
-
-            <a class="social-card social-card--max" href="https://max.ru/join/JkTgTUV1X1yJbnI7HFlPPXUJ0-z9uA2E2qSPpHkZ4oY" target="_blank" rel="noopener noreferrer">
-              <span class="social-card-qr">
-                <img src="qr-max.svg" alt="QR-код: канал библиотеки в мессенджере MAX" width="240" height="240" loading="lazy">
-              </span>
-              <span class="social-card-body">
-                <span class="social-card-top">
-                  <span class="social-logo social-logo--max" aria-hidden="true">MAX</span>
-                  <span class="social-card-tag">Канал</span>
-                </span>
-                <span class="social-card-name">Канал в MAX</span>
-                <span class="social-card-desc">Анонсы и новости библиотеки в мессенджере MAX</span>
-                <span class="social-card-go">Открыть канал <span class="social-card-go-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span></span>
-              </span>
-            </a>
-          </div>
-        </section>
+  <main id="top">
+    <section class="hero" aria-label="Главный экран">
+      <p class="eyebrow hero-eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span>Читальный зал · г. Ангарск</span></p>
+      <h1 class="hero-title">Всё важное — <span class="hero-title-accent">рядом и понятно.</span></h1>
+      <p class="hero-lead">Выберите услугу на экране: подскажем, поможем оформить документы, запишем на занятие и найдём нужную информацию.</p>
+      <div class="hero-actions">
+        <a class="hero-phone" href="tel:+73955550969">
+          <span class="hero-phone-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone-call"></use></svg></span>
+          <span class="hero-phone-text"><small>Справки и запись</small><strong>8 (3955) 55-09-69</strong></span>
+        </a>
+        <p class="hero-hint"><svg class="icon" aria-hidden="true"><use href="#i-leaf"></use></svg><span>Нажмите на карточку, чтобы открыть подробности</span></p>
       </div>
     </section>
 
-    <!-- ===================== КОНТАКТЫ ===================== -->
-    <section class="section contacts" id="contacts">
-      <div class="container">
-        <div class="contact-panel reveal">
-          <span class="contact-glow" aria-hidden="true"></span>
-          <svg class="contact-leaf contact-leaf--1" viewBox="-20 -50 40 54" aria-hidden="true"><use href="#leaf-shape" fill="#bfe8d3"/></svg>
-          <svg class="contact-leaf contact-leaf--2" viewBox="-20 -50 40 54" aria-hidden="true"><use href="#leaf-shape" fill="#8fd0b2"/></svg>
-          <div class="contact-copy">
-            <span class="eyebrow eyebrow--light"><svg class="icon" aria-hidden="true"><use href="#i-leaf"></use></svg> Контакты</span>
-            <h2>Будем рады <em>видеть вас</em></h2>
-            <p>Приходите в читальный зал или свяжитесь удобным способом — подскажем по услугам, запишем на занятия и сориентируем по времени.</p>
-            <p class="contact-org">Модельная библиотека «Древо жизни»<br>Отдел «Читальный зал»</p>
+    <section class="services" id="services" aria-labelledby="services-title">
+      <div class="section-head">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span>Услуги и занятия</span></p>
+        <h2 id="services-title">Выберите, чем помочь</h2>
+        <p class="section-lead">Нажмите на карточку — откроется подробная информация.</p>
+      </div>
+
+      <div class="block-grid" aria-label="Услуги читального зала">
+        <button class="block-tile" type="button" data-open-block="1" data-tone="mint" aria-haspopup="dialog">
+          <div class="block-tile-top"><span class="tile-num">01</span><span class="tile-badge">Платно</span></div>
+          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg></div>
+          <h3 class="tile-title">Ваш смартфон: помощь рядом</h3>
+          <p class="tile-text">Настроим телефон, установим приложения и подскажем, как пользоваться.</p>
+          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+        </button>
+
+        <button class="block-tile" type="button" data-open-block="2" data-tone="sky" aria-haspopup="dialog">
+          <div class="block-tile-top"><span class="tile-num">02</span><span class="tile-badge">Бесплатно</span></div>
+          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg></div>
+          <h3 class="tile-title">Пушкинская карта</h3>
+          <p class="tile-text">Поможем оформить карту и выбрать события по афише.</p>
+          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+        </button>
+
+        <button class="block-tile" type="button" data-open-block="3" data-tone="leaf" aria-haspopup="dialog">
+          <div class="block-tile-top"><span class="tile-num">03</span><span class="tile-badge">Бесплатно</span></div>
+          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg></div>
+          <h3 class="tile-title">Компьютер и «КонсультантПлюс»</h3>
+          <p class="tile-text">Рабочее место для учёбы, документов и правовой информации.</p>
+          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+        </button>
+
+        <button class="block-tile" type="button" data-open-block="4" data-tone="sand" aria-haspopup="dialog">
+          <div class="block-tile-top"><span class="tile-num">04</span><span class="tile-badge">Бесплатно</span></div>
+          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-doc"></use></svg></div>
+          <h3 class="tile-title">Госуслуги и Добро.рф</h3>
+          <p class="tile-text">Регистрация, подтверждение учётной записи и помощь на порталах.</p>
+          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+        </button>
+
+        <button class="block-tile" type="button" data-open-block="5" data-tone="warm" aria-haspopup="dialog">
+          <div class="block-tile-top"><span class="tile-num">05</span><span class="tile-badge">Свободный вход</span></div>
+          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></div>
+          <h3 class="tile-title">Семейный читаймер</h3>
+          <p class="tile-text">Тёплые встречи для детей 3–7 лет и родителей: чтение, творчество, мультсеанс.</p>
+          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+        </button>
+
+        <button class="block-tile" type="button" data-open-block="6" data-tone="mint" aria-haspopup="dialog">
+          <div class="block-tile-top"><span class="tile-num">06</span><span class="tile-badge">Афиша</span></div>
+          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg></div>
+          <h3 class="tile-title">Мастер-классы, клубы, концерты</h3>
+          <p class="tile-text">Расписание занятий и встреч на неделю — выберите удобный день.</p>
+          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+        </button>
+
+        <button class="block-tile block-tile--accent" type="button" data-open-block="7" data-tone="olive" aria-haspopup="dialog">
+          <div class="block-tile-top"><span class="tile-num">07</span><span class="tile-badge">Сообщество</span></div>
+          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></div>
+          <h3 class="tile-title">Библиотеки для СВОих. Маскировочные сети</h3>
+          <p class="tile-text">Плетём маскировочные сети вместе — каждая помощь важна.</p>
+          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+        </button>
+
+        <button class="block-tile" type="button" data-open-block="8" data-tone="sky" aria-haspopup="dialog">
+          <div class="block-tile-top"><span class="tile-num">08</span><span class="tile-badge">Бесплатно</span></div>
+          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-monitor"></use></svg></div>
+          <h3 class="tile-title">Мастер-класс «Компьютерная азбука»</h3>
+          <p class="tile-text">Понятные занятия для старшего поколения: компьютер, интернет и полезные сервисы.</p>
+          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+        </button>
+
+        <button class="block-tile" type="button" data-open-block="9" data-tone="plum" aria-haspopup="dialog">
+          <div class="block-tile-top"><span class="tile-num">09</span><span class="tile-badge">Онлайн</span></div>
+          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></div>
+          <h3 class="tile-title">Виртуальный концертный зал</h3>
+          <p class="tile-text">Концерты и культурные трансляции — можно смотреть прямо в библиотеке.</p>
+          <span class="tile-action">Подробнее <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="contacts" id="contacts" aria-label="Контакты">
+      <div class="section-head section-head--tight">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span>Контакты</span></p>
+        <h2>Мы рядом</h2>
+      </div>
+      <div class="contact-card">
+        <div class="contact-main">
+          <p class="contact-name">Читальный зал модельной библиотеки «Древо жизни»</p>
+          <p class="contact-address"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg><span>г. Ангарск, 17 микрорайон, дом 4</span></p>
+          <div class="contact-phones">
+            <a class="contact-phone" href="tel:+73955550969"><span class="contact-phone-label">Телефон библиотеки</span><strong>8 (3955) 55-09-69</strong></a>
+            <a class="contact-phone" href="tel:+79025675522"><span class="contact-phone-label">Запись на «Семейный читаймер»</span><strong>8 902 567 55 22</strong></a>
           </div>
-          <div class="contact-list">
-            <div class="contact-item">
-              <span class="contact-item-icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg></span>
-              <span class="contact-item-text"><small>Адрес</small><strong>г. Ангарск, 17 микрорайон, дом 4</strong></span>
-            </div>
-            <a class="contact-item" href="tel:+73955550969">
-              <span class="contact-item-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone-call"></use></svg></span>
-              <span class="contact-item-text"><small>Телефон</small><strong>8 (3955) 55-09-69</strong></span>
-              <svg class="icon contact-item-arrow" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
-            </a>
-            <a class="contact-item" href="mailto:oit.uzer@yandex.ru">
-              <span class="contact-item-icon"><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg></span>
-              <span class="contact-item-text"><small>E-mail</small><strong>oit.uzer@yandex.ru</strong></span>
-              <svg class="icon contact-item-arrow" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
-            </a>
-          </div>
+        </div>
+        <div class="contact-side">
+          <p class="contact-side-title">Подойдём, если нужно</p>
+          <ul class="contact-points">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>разобраться с телефоном или порталом</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>найти нужную информацию и документы</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>записаться на занятие или узнать расписание</span></li>
+          </ul>
+          <a class="btn btn-primary contact-btn" href="tel:+73955550969"><svg class="icon" aria-hidden="true"><use href="#i-phone-call"></use></svg>Позвонить</a>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ===================== ПОДВАЛ ===================== -->
   <footer class="site-footer">
-    <div class="container footer-inner">
+    <div class="footer-inner">
       <div class="footer-brand">
-        <a class="brand" href="#top" aria-label="Модельная библиотека «Древо жизни» — наверх">
-          <span class="brand-mark" aria-hidden="true">
-            <img src="logo.svg" alt="" width="44" height="44">
-          </span>
-          <span class="brand-text">
-            <strong>Древо жизни</strong>
-            <small>модельная библиотека · читальный зал</small>
-          </span>
-        </a>
-        <p>Пространство, где знания растут вместе с вами.</p>
+        <span class="brand-mark brand-mark--sm" aria-hidden="true"><img src="logo.svg" alt="" width="40" height="40"></span>
+        <div>
+          <p class="footer-name">Читальный зал модельной библиотеки «Древо жизни»</p>
+          <p class="footer-sub">г. Ангарск, 17 микрорайон, дом 4</p>
+        </div>
       </div>
-      <nav class="footer-nav" aria-label="Навигация в подвале">
-        <a href="#services">Услуги</a>
-        <a href="#contacts">Контакты</a>
-      </nav>
-      <div class="footer-meta">
-        <span>© 2026 Модельная библиотека «Древо жизни»</span>
-        <span>Отдел «Читальный зал»</span>
-      </div>
+      <p class="footer-note">Сайт для информационного экрана библиотеки</p>
     </div>
   </footer>
 
-  <!-- ===================== МОДАЛЬНОЕ ОКНО БЛОКА ===================== -->
   <div class="modal" id="block-modal" hidden>
     <div class="modal-backdrop" data-modal-close></div>
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
@@ -482,15 +203,8 @@
       </button>
       <div class="modal-scroll" id="modal-scroll">
         <header class="modal-hero">
-          <svg class="modal-hero-art" viewBox="0 0 360 300" fill="none" aria-hidden="true">
-            <circle cx="230" cy="150" r="140" stroke="rgba(255,255,255,.12)" stroke-width="1.2"/>
-            <circle cx="230" cy="150" r="98" stroke="rgba(255,255,255,.12)" stroke-width="1.2" stroke-dasharray="3 9"/>
-            <use href="#leaf-shape" transform="translate(260 214) rotate(38) scale(2.3)" fill="#bfe8d3" opacity=".22"/>
-            <use href="#leaf-shape" transform="translate(300 136) rotate(78) scale(1.6)" fill="#8fd0b2" opacity=".2"/>
-            <use href="#leaf-shape" transform="translate(198 244) rotate(-22) scale(1.4)" fill="#e5f7ec" opacity=".16"/>
-          </svg>
           <span class="modal-icon" id="modal-icon" aria-hidden="true"></span>
-          <span class="modal-kicker" id="modal-kicker"></span>
+          <p class="modal-kicker" id="modal-kicker"></p>
           <h2 id="modal-title"></h2>
           <div class="modal-badges" id="modal-badges"></div>
         </header>
@@ -500,14 +214,9 @@
     </div>
   </div>
 
-  <input type="file" id="photo-file-input" accept="image/*" multiple hidden>
   <div class="toast-root" id="toast-root" aria-live="polite" aria-atomic="true"></div>
+  <noscript><div class="noscript-note">Для работы расписания и подробных карточек включите JavaScript.</div></noscript>
 
-  <noscript>
-    <div class="noscript-note">Для работы подробных описаний, расписания и галереи включите JavaScript.</div>
-  </noscript>
-
-  <script src="config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
