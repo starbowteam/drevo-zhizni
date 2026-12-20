@@ -134,355 +134,17 @@
   }
 
   /* ======================================================================
-     Галереи модальных окон: до 6 фотографий в каждой.
-     Фотографии хранятся в localStorage этого браузера. У галерей
-     «Семейный читаймер» и «Библиотеки для СВОИх» есть готовые локальные
-     снимки из папки images/.
+     Галереи: фотографии лежат в репозитории (images/), на сайте только просмотр
      ====================================================================== */
-  const GALLERY_PHOTO_RE = /^(?:data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/=\s]+|images\/[a-z0-9._-]+\.(?:jpe?g|png|webp|gif))$/i;
-  const isPhotoData = (value) => typeof value === 'string' && value.length < 1500000 && GALLERY_PHOTO_RE.test(value);
-
   const GALLERIES = {
-    family: { slots: 6, alt: 'Фото «Семейного читаймера»', defaults: Array.from({ length: 6 }, (_, i) => `images/family-${i + 1}.jpg`) },
-    svom: { slots: 6, alt: 'Фото сообщества «Библиотеки для СВОИх»', defaults: Array.from({ length: 6 }, (_, i) => `images/svom-${i + 1}.jpg`) },
-    pencil: { slots: 6, alt: 'Фото мастер-класса «Карандаш для начинающих»' },
-    liner: { slots: 6, alt: 'Фото мастер-класса «Черно-белая магия линером»' },
-    computer: { slots: 3, alt: 'Фото мастер-класса «Компьютерная азбука»' },
-    qigong: { slots: 2, alt: 'Фото занятий цигун' },
-    kudesnitsa: { slots: 6, alt: 'Фото клуба «Кудесница»' },
-    palette: { slots: 6, alt: 'Фото сообщества «Палитра»' },
-    biodynamics: { slots: 2, alt: 'Фото клуба «Биодинамическое земледелие»' }
+    family: { alt: 'Фото «Семейного читаймера»', photos: Array.from({ length: 6 }, (_, i) => `images/family-${i + 1}.jpg`) },
+    svom: { alt: 'Фото сообщества «Библиотеки для СВОИх»', photos: Array.from({ length: 6 }, (_, i) => `images/svom-${i + 1}.jpg`) },
+    computer: { alt: 'Фото мастер-класса «Компьютерная азбука»', photos: Array.from({ length: 3 }, (_, i) => `images/computer-${i + 1}.jpg`) },
+    qigong: { alt: 'Фото занятий цигун', photos: Array.from({ length: 3 }, (_, i) => `images/qigong-${i + 1}.jpg`) },
+    kudesnitsa: { alt: 'Фото клуба «Кудесница»', photos: Array.from({ length: 6 }, (_, i) => `images/kudesnitsa-${i + 1}.jpg`) },
+    palette: { alt: 'Фото сообщества «Палитра»', photos: Array.from({ length: 3 }, (_, i) => `images/palette-${i + 1}.jpg`) },
+    biodynamics: { alt: 'Фото клуба «Биодинамическое земледелие»', photos: Array.from({ length: 3 }, (_, i) => `images/biodynamics-${i + 1}.jpg`) }
   };
-  const DEFAULT_GALLERY = 'svom';
-  const GALLERY_HINT_TEXT = 'Нажмите на слот, чтобы добавить или заменить фотографию. Снимки сохраняются в этом браузере.';
-
-  function normalizeGalleryName(name) {
-    return GALLERIES[name] ? name : DEFAULT_GALLERY;
-  }
-
-  function galleryStorageKey(name) {
-    return `drevo-gallery-${name}-v1`;
-  }
-
-  function emptyGallery(name) {
-    const config = GALLERIES[name];
-    return Array.from({ length: config.slots }, (_, i) => (config.defaults && config.defaults[i]) || null);
-  }
-
-  function loadGallery(name) {
-    const config = GALLERIES[name];
-    try {
-      const raw = window.localStorage.getItem(galleryStorageKey(name));
-      if (!raw) return emptyGallery(name);
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return emptyGallery(name);
-      return Array.from({ length: config.slots }, (_, i) => (isPhotoData(parsed[i]) ? parsed[i] : null));
-    } catch (error) {
-      return emptyGallery(name);
-    }
-  }
-
-  const galleries = {};
-  Object.keys(GALLERIES).forEach((name) => {
-    galleries[name] = loadGallery(name);
-  });
-
-  let fileStartIndex = -1;
-  let fileGalleryName = DEFAULT_GALLERY;
-  let toastTimer = null;
-
-  function showToast(message, isError = false, duration = 3800) {
-    const root = $('#toast-root');
-    if (!root) return;
-    if (toastTimer) window.clearTimeout(toastTimer);
-    root.innerHTML = `<div class="toast${isError ? ' toast--error' : ''}">${escapeHtml(message)}</div>`;
-    const toast = root.firstElementChild;
-    window.requestAnimationFrame(() => toast.classList.add('is-visible'));
-    if (duration > 0) {
-      toastTimer = window.setTimeout(() => {
-        toast.classList.remove('is-visible');
-        window.setTimeout(() => { if (toast.parentNode === root) root.innerHTML = ''; }, 350);
-      }, duration);
-    }
-  }
-
-  function galleryInfo(name) {
-    const key = normalizeGalleryName(name);
-    const list = galleries[key];
-    return { key, list, filled: list.filter(Boolean).length, config: GALLERIES[key] };
-  }
-
-  function persistGallery(name) {
-    const key = normalizeGalleryName(name);
-    try {
-      window.localStorage.setItem(galleryStorageKey(key), JSON.stringify(galleries[key]));
-      return true;
-    } catch (error) {
-      return false;
-    }
-  }
-
-  function slotHTML(name, index) {
-    const { list, config } = galleryInfo(name);
-    const data = list[index];
-    const num = String(index + 1).padStart(2, '0');
-    if (data) {
-      return `
-        <div class="photo-slot is-filled" data-slot="${index}">
-          <span class="slot-num">${num}</span>
-          <button class="photo-slot-pick" type="button" data-slot-pick="${index}" aria-label="Заменить фото ${index + 1}">
-            <img src="${data}" alt="${escapeHtml(config.alt)} — фото ${index + 1}" loading="lazy" decoding="async">
-          </button>
-          <div class="slot-actions">
-            <button class="slot-action" type="button" data-slot-pick="${index}" aria-label="Заменить фото ${index + 1}" title="Заменить фото">${icon('i-upload')}</button>
-            <button class="slot-action slot-action--remove" type="button" data-slot-remove="${index}" aria-label="Удалить фото ${index + 1}" title="Удалить фото">${icon('i-trash')}</button>
-          </div>
-        </div>`;
-    }
-    return `
-      <div class="photo-slot is-empty" data-slot="${index}">
-        <button class="photo-slot-pick photo-slot-empty" type="button" data-slot-pick="${index}" aria-label="Добавить фото в слот ${index + 1}">
-          <span class="slot-index">${num}</span>
-          <span class="slot-plus">${icon('i-plus')}</span>
-          <span>Добавить фото</span>
-        </button>
-      </div>`;
-  }
-
-  function renderGalleries() {
-    $$('[data-gallery-grid]').forEach((grid) => {
-      const name = normalizeGalleryName(grid.dataset.galleryGrid);
-      const { list, config, filled } = galleryInfo(name);
-      grid.innerHTML = list.map((_, index) => slotHTML(name, index)).join('');
-      const section = grid.closest('.modal-gallery');
-      if (!section) return;
-      const countEl = $('[data-gallery-count]', section);
-      if (countEl) countEl.textContent = String(filled);
-      const quickBtn = $('[data-gallery-quick-add]', section);
-      const full = filled >= config.slots;
-      if (quickBtn) {
-        quickBtn.disabled = full;
-        quickBtn.setAttribute('aria-disabled', full ? 'true' : 'false');
-        quickBtn.title = full ? 'Все места заполнены — удалите фото, чтобы добавить новое' : 'Добавить фото в свободные места';
-      }
-    });
-  }
-
-  function fileToPhotoData(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('read'));
-      reader.onload = () => {
-        const img = new Image();
-        img.onerror = () => reject(new Error('decode'));
-        img.onload = () => {
-          try {
-            const width = img.naturalWidth || img.width;
-            const height = img.naturalHeight || img.height;
-            if (!width || !height) { reject(new Error('empty')); return; }
-            const maxSide = 1200;
-            const scale = Math.min(1, maxSide / Math.max(width, height));
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(width * scale));
-            canvas.height = Math.max(1, Math.round(height * scale));
-            const ctx = canvas.getContext('2d');
-            if (!ctx) { reject(new Error('canvas')); return; }
-            ctx.fillStyle = '#eef5ef';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.78));
-          } catch (error) {
-            reject(error);
-          }
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  function getTargetSlots(name, startIndex) {
-    const { list, config } = galleryInfo(name);
-    const targets = [];
-    if (startIndex < 0) {
-      for (let i = 0; i < config.slots; i += 1) if (!list[i]) targets.push(i);
-      return targets;
-    }
-    targets.push(startIndex);
-    for (let i = startIndex + 1; i < config.slots; i += 1) if (!list[i]) targets.push(i);
-    return targets;
-  }
-
-  function slotsWord(count) {
-    const n10 = count % 10;
-    const n100 = count % 100;
-    if (n10 === 1 && n100 !== 11) return 'место';
-    if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return 'места';
-    return 'мест';
-  }
-
-  async function handleFiles(fileList, startIndex = -1, name = DEFAULT_GALLERY) {
-    const files = Array.from(fileList || []);
-    if (!files.length) return;
-
-    const galleryName = normalizeGalleryName(name);
-    const { list, config } = galleryInfo(galleryName);
-
-    const usable = files.filter((file) => (file.type && file.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(file.name || ''));
-    if (!usable.length) {
-      showToast('Не удалось распознать изображения. Выберите файлы JPG, PNG или WebP.', true);
-      return;
-    }
-
-    const targets = getTargetSlots(galleryName, startIndex);
-    if (!targets.length) {
-      showToast(`Все ${config.slots} ${slotsWord(config.slots)} уже заполнены. Удалите фотографию, чтобы добавить новую.`, true);
-      return;
-    }
-
-    const accepted = usable.slice(0, targets.length);
-    const skipped = usable.length - accepted.length;
-    showToast('Обрабатываем фотографии…', false, 0);
-
-    let added = 0;
-    let failed = 0;
-    for (let i = 0; i < accepted.length; i += 1) {
-      try {
-        const dataUrl = await fileToPhotoData(accepted[i]);
-        if (isPhotoData(dataUrl)) {
-          list[targets[i]] = dataUrl;
-          added += 1;
-        } else {
-          failed += 1;
-        }
-      } catch (error) {
-        failed += 1;
-      }
-    }
-
-    const saved = added > 0 ? persistGallery(galleryName) : true;
-    renderGalleries();
-
-    const parts = [];
-    if (added === 1) parts.push('Фото добавлено в галерею.');
-    if (added > 1) parts.push(`Добавлено фотографий: ${added}.`);
-    if (failed > 0) parts.push(`Не удалось открыть файлов: ${failed}. Попробуйте JPG, PNG или WebP.`);
-    if (skipped > 0) parts.push(`Свободных мест меньше — ещё ${skipped} файл(ов) не добавлено.`);
-    if (added > 0 && !saved) parts.push('Браузер не смог сохранить фото надолго: не хватает места в хранилище.');
-    showToast(parts.join(' ') || 'Готово.', failed > 0 || (added > 0 && !saved));
-  }
-
-  function pickFiles(startIndex, name = DEFAULT_GALLERY) {
-    const input = $('#photo-file-input');
-    if (!input) return;
-    const galleryName = normalizeGalleryName(name);
-    if (startIndex < 0 && getTargetSlots(galleryName, -1).length === 0) {
-      const { config } = galleryInfo(galleryName);
-      showToast(`Все ${config.slots} ${slotsWord(config.slots)} уже заполнены. Удалите фотографию, чтобы добавить новую.`, true);
-      return;
-    }
-    fileStartIndex = startIndex;
-    fileGalleryName = galleryName;
-    input.value = '';
-    input.click();
-  }
-
-  function galleryNameFor(node) {
-    const grid = node && node.closest ? node.closest('[data-gallery-grid]') : null;
-    return normalizeGalleryName(grid ? grid.dataset.galleryGrid : DEFAULT_GALLERY);
-  }
-
-  function removeSlotPhoto(removeBtn, index) {
-    const name = galleryNameFor(removeBtn);
-    galleryInfo(name).list[index] = null;
-    const saved = persistGallery(name);
-    renderGalleries();
-    showToast(saved ? 'Фото удалено из галереи.' : 'Фото удалено, но браузер не смог обновить хранилище.', !saved);
-  }
-
-  function initGallery() {
-    renderGalleries();
-    const input = $('#photo-file-input');
-    if (input) {
-      input.addEventListener('change', async () => {
-        const files = Array.from(input.files || []);
-        if (!files.length) return;
-        await handleFiles(files, fileStartIndex, fileGalleryName);
-        input.value = '';
-      });
-    }
-
-    document.addEventListener('click', (event) => {
-      const target = event.target;
-      if (!target || !target.closest) return;
-
-      const removeBtn = target.closest('[data-slot-remove]');
-      if (removeBtn) {
-        event.preventDefault();
-        const slot = removeBtn.closest('.photo-slot');
-        if (!slot) return;
-        const index = Number(slot.dataset.slot);
-        const { config } = galleryInfo(galleryNameFor(removeBtn));
-        if (Number.isInteger(index) && index >= 0 && index < config.slots) removeSlotPhoto(removeBtn, index);
-        return;
-      }
-
-      const pickBtn = target.closest('[data-slot-pick]');
-      if (pickBtn) {
-        event.preventDefault();
-        const slot = pickBtn.closest('.photo-slot');
-        if (!slot) return;
-        pickFiles(Number(slot.dataset.slot), galleryNameFor(pickBtn));
-        return;
-      }
-
-      const quickBtn = target.closest('[data-gallery-quick-add]');
-      if (quickBtn) {
-        event.preventDefault();
-        if (!quickBtn.disabled) {
-          const section = quickBtn.closest('.modal-gallery');
-          const grid = section ? $('[data-gallery-grid]', section) : null;
-          pickFiles(-1, normalizeGalleryName(grid ? grid.dataset.galleryGrid : DEFAULT_GALLERY));
-        }
-      }
-    });
-
-    const hasFiles = (event) => {
-      const dt = event.dataTransfer;
-      if (!dt) return false;
-      if (dt.files && dt.files.length) return true;
-      return Array.from(dt.types || []).includes('Files');
-    };
-
-    document.addEventListener('dragover', (event) => {
-      if (!hasFiles(event)) return;
-      const grid = event.target && event.target.closest ? event.target.closest('.gallery-grid') : null;
-      event.preventDefault();
-      if (grid) grid.classList.add('is-dragover');
-    });
-    document.addEventListener('dragleave', (event) => {
-      const grid = event.target && event.target.closest ? event.target.closest('.gallery-grid') : null;
-      if (!grid) return;
-      if (!grid.contains(event.relatedTarget)) grid.classList.remove('is-dragover');
-    });
-    document.addEventListener('drop', (event) => {
-      const grid = event.target && event.target.closest ? event.target.closest('.gallery-grid') : null;
-      const dt = event.dataTransfer;
-      const dropped = dt && dt.files ? Array.from(dt.files) : [];
-      if (!grid) {
-        if (dropped.length || hasFiles(event)) {
-          event.preventDefault();
-          showToast('Перетащите фотографии в сетку галереи.', true);
-        }
-        return;
-      }
-      event.preventDefault();
-      grid.classList.remove('is-dragover');
-      if (dropped.length) handleFiles(dropped, -1, normalizeGalleryName(grid.dataset.galleryGrid));
-    });
-  }
 
   /* ======================================================================
      Контент блоков и модальное окно
@@ -562,27 +224,30 @@
   };
 
   const modalGalleryHTML = (options = {}) => {
-    const name = normalizeGalleryName(options.name || DEFAULT_GALLERY);
-    const config = GALLERIES[name];
+    const config = GALLERIES[options.name];
+    if (!config || !config.photos.length) return '';
     const title = options.title || 'Фотографии';
-    const subtitle = options.subtitle || GALLERY_HINT_TEXT;
+    const subtitle = options.subtitle || '';
     const aria = options.aria || title;
+    const total = config.photos.length;
     return `
     <section class="modal-gallery" aria-label="${escapeHtml(aria)}">
       <div class="gallery-head">
         <div>
           <h3>${escapeHtml(title)}</h3>
-          <p>${escapeHtml(subtitle)}</p>
+          ${subtitle ? `<p>${escapeHtml(subtitle)}</p>` : ''}
         </div>
         <div class="gallery-head-actions">
-          <span class="gallery-count"><span data-gallery-count>${galleryInfo(name).filled}</span> из ${config.slots}</span>
-          <button class="gallery-add-btn" type="button" data-gallery-quick-add>
-            ${icon('i-plus')}<span>Добавить фото</span>
-          </button>
+          <span class="gallery-count">${total} фото</span>
         </div>
       </div>
-      <div class="gallery-grid" data-gallery-grid="${escapeHtml(name)}" aria-label="${escapeHtml(title)}: ${config.slots} мест для фотографий"></div>
-      <p class="gallery-hint" data-state="local">${icon('i-info')}<span>${escapeHtml(GALLERY_HINT_TEXT)}</span></p>
+      <div class="gallery-grid" role="list" aria-label="${escapeHtml(title)}: ${total} фото">
+        ${config.photos.map((photo, index) => `
+          <figure class="photo-slot is-filled" role="listitem">
+            <span class="slot-num">${String(index + 1).padStart(2, '0')}</span>
+            <img src="${escapeHtml(photo)}" alt="${escapeHtml(config.alt)} — фото ${index + 1}" loading="lazy" decoding="async">
+          </figure>`).join('')}
+      </div>
     </section>`;
   };
 
@@ -934,8 +599,10 @@
       iconName: 'i-palette',
       badges: [{ text: 'Платно' }],
       footer: false,
-      body: () => `
-        ${servicePanel({
+      body: () => serviceTabGroup('Мастер-классы творческого клуба «Графика»', [
+        {
+          key: 'pencil',
+          label: 'Карандаш',
           iconName: 'i-palette',
           title: 'Мастер-класс «Карандаш для начинающих»',
           lead: 'Хотите рисовать, но кажется, что это «не для вас»? Давайте проверим! Карандаш — самый простой и честный инструмент художника. На занятии вы поймёте, как держать его правильно, как строить форму, добавлять тень и превращать простые линии в объёмный рисунок. Без сложной теории — только практика, понятные объяснения и поддержка.',
@@ -946,11 +613,12 @@
               ${infoCard('i-calendar', 'Когда', ['Каждое воскресенье в 14:00.'])}
               ${infoCard('i-phone-call', 'Стоимость и запись', ['300 ₽.', 'Обязательная запись по телефону: <a href="tel:+73955550969">+7 (3955) 55-09-69</a>.'])}
             </div>
-            ${modalGalleryHTML({ name: 'pencil', title: 'Галерея: «Карандаш для начинающих»', subtitle: 'Работы участников и атмосфера занятия.' })}
           `
-        })}
-        ${servicePanel({
-          iconName: 'i-palette',
+        },
+        {
+          key: 'liner',
+          label: 'Линер',
+          iconName: 'i-sparkle',
           title: 'Мастер-класс «Черно-белая магия линером»',
           lead: 'Одна линия — и уже искусство. Здесь чёрное и белое превращаются в выразительную графику. Линер — это не просто ручка, а инструмент, который учит видеть форму, ритм и характер рисунка.',
           inner: `
@@ -965,10 +633,9 @@
               ${infoCard('i-card', 'Что подготовить', ['Линер 1 мм.', 'Маркер 2 мм.', 'Бумага, карандаши, ластик, линейка, мультифорка, ручка.'])}
               ${infoCard('i-calendar', 'Когда и запись', ['Каждый вторник в 14:00.', 'Стоимость — 300 ₽.', 'Запись обязательна: <a href="tel:+73955550969">+7 (3955) 55-09-69</a>.'])}
             </div>
-            ${modalGalleryHTML({ name: 'liner', title: 'Галерея: «Черно-белая магия линером»', subtitle: 'Графические работы и встречи клуба.' })}
           `
-        })}
-      `
+        }
+      ])
     }
   };
 
@@ -1037,8 +704,6 @@
         foot.hidden = false;
       }
     }
-
-    renderGalleries();
 
     modal.hidden = false;
     modal.setAttribute('aria-hidden', 'false');
@@ -1370,7 +1035,6 @@
   }
   function init() {
     initSchedule();
-    initGallery();
     initModal();
     initHeader();
     initReveal();
