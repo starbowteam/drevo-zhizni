@@ -2093,6 +2093,7 @@ a.contact-item:hover { transform: translateX(3px); }
   gap: 15px;
   padding: clamp(20px, 2.8vw, 28px) clamp(18px, 3.8vw, 40px) clamp(22px, 2.8vw, 30px);
 }
+.modal-body > * { min-width: 0; max-width: 100%; }
 .modal-lead {
   max-width: 760px;
   font-size: clamp(16.5px, 1.45vw, 18px) !important;
@@ -2248,6 +2249,8 @@ a.contact-item:hover { transform: translateX(3px); }
 }
 .ext-link:hover { transform: none; background: #fff; border-color: rgba(18, 74, 56, .2); }
 
+.schedule-widget { grid-template-columns: minmax(0, 1fr); }
+.schedule-table-wrap { min-width: 0; max-width: 100%; }
 .modal-schedule { border-radius: 16px; border: 1px solid var(--hairline); background: rgba(255, 255, 255, .6); }
 .schedule-table th {
   font-family: var(--font-accent);
@@ -2354,6 +2357,8 @@ a.contact-item:hover { transform: translateX(3px); }
 .modal-foot .btn-primary:hover { background: #226b54; }
 .modal-foot .btn-ghost { background: rgba(255, 255, 255, .72); border: 1px solid rgba(18, 74, 56, .12); }
 
+.modal-foot[hidden],
+.modal-foot:empty { display: none !important; }
 .toast { font-family: var(--font-body); font-size: 13px; border-radius: 14px; }
 
 /* ---------- Адаптивность финального слоя ---------- */
