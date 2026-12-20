@@ -2029,6 +2029,7 @@ a.contact-item:hover { transform: translateX(3px); }
   align-items: center;
   gap: 7px;
   min-height: 44px;
+  max-width: 100%;
   padding: 8px 13px 8px 10px;
   border-radius: 999px;
   border: 1px solid rgba(18, 74, 56, .12);
