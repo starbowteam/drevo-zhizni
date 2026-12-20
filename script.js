@@ -539,6 +539,28 @@
     </section>`;
   };
 
+  const serviceTabGroup = (label, tabs) => {
+    const items = tabs.map((tab) => ({
+      ...tab,
+      tabId: `service-tab-${tab.key}`,
+      panelId: `service-panel-${tab.key}`
+    }));
+    return `
+    <div class="service-tabs-widget" data-service-tabs>
+      <div class="service-tabs" role="tablist" aria-label="${escapeHtml(label)}">
+        ${items.map((tab, index) => `
+          <button class="service-tab${index === 0 ? ' is-active' : ''}" type="button" role="tab" id="${tab.tabId}" aria-controls="${tab.panelId}" aria-selected="${index === 0 ? 'true' : 'false'}" tabindex="${index === 0 ? '0' : '-1'}" data-service-tab="${escapeHtml(tab.key)}">
+            <span class="service-tab-icon">${icon(tab.iconName)}</span>
+            <span>${escapeHtml(tab.label)}</span>
+          </button>`).join('')}
+      </div>
+      ${items.map((tab, index) => `
+        <div class="service-tab-panel" id="${tab.panelId}" role="tabpanel" aria-labelledby="${tab.tabId}" data-service-panel="${escapeHtml(tab.key)}"${index === 0 ? '' : ' hidden'}>
+          ${servicePanel({ iconName: tab.iconName, title: tab.title, tags: tab.tags, lead: tab.lead, inner: tab.inner })}
+        </div>`).join('')}
+    </div>`;
+  };
+
   const modalGalleryHTML = (options = {}) => {
     const name = normalizeGalleryName(options.name || DEFAULT_GALLERY);
     const config = GALLERIES[name];
@@ -780,8 +802,10 @@
       iconName: 'i-users',
       badges: [{ text: 'Для старшего поколения' }, { text: '5 направлений' }],
       footer: false,
-      body: () => `
-        ${servicePanel({
+      body: () => serviceTabGroup('Направления центра «Активное долголетие»', [
+        {
+          key: 'computer',
+          label: 'Компьютерная азбука',
           iconName: 'i-monitor',
           title: 'Мастер-класс «Компьютерная азбука»',
           tags: [PROGRAM_NOTE],
@@ -808,8 +832,10 @@
             </div>
             ${modalGalleryHTML({ name: 'computer', title: 'Фотографии курса «Компьютерная азбука»', subtitle: 'Участники осваивают технику с нуля.' })}
           `
-        })}
-        ${servicePanel({
+        },
+        {
+          key: 'qigong',
+          label: 'Цигун',
           iconName: 'i-sun',
           title: 'Цигун',
           tags: ['Для старшего поколения', PROGRAM_NOTE],
@@ -821,8 +847,10 @@
             </div>
             ${modalGalleryHTML({ name: 'qigong', title: 'Фотографии занятий цигун', subtitle: 'Встречи в читальном зале.' })}
           `
-        })}
-        ${servicePanel({
+        },
+        {
+          key: 'kudesnitsa',
+          label: 'Кудесница',
           iconName: 'i-heart',
           title: 'Клуб рукоделия «Кудесница»',
           tags: [PROGRAM_NOTE],
@@ -834,8 +862,10 @@
             </div>
             ${modalGalleryHTML({ name: 'kudesnitsa', title: 'Фотографии клуба «Кудесница»', subtitle: 'Как проходят встречи мастериц.' })}
           `
-        })}
-        ${servicePanel({
+        },
+        {
+          key: 'palette',
+          label: 'Палитра',
           iconName: 'i-palette',
           title: 'Сообщество активных ангарчан «серебряного возраста» «Палитра»',
           tags: [PROGRAM_NOTE],
@@ -847,8 +877,10 @@
             </div>
             ${modalGalleryHTML({ name: 'palette', title: 'Фотографии сообщества «Палитра»', subtitle: 'Моменты встреч и совместных поездок.' })}
           `
-        })}
-        ${servicePanel({
+        },
+        {
+          key: 'biodynamics',
+          label: 'Биодинамика',
           iconName: 'i-leaf',
           title: 'Клуб «Биодинамическое земледелие»',
           tags: [PROGRAM_NOTE],
@@ -860,8 +892,8 @@
             </div>
             ${modalGalleryHTML({ name: 'biodynamics', title: 'Фотографии клуба «Биодинамическое земледелие»', subtitle: 'Сезонные работы и советы по выращиванию.' })}
           `
-        })}
-      `
+        }
+      ])
     },
 
     9: {
@@ -1071,6 +1103,25 @@
     }
   }
 
+  function activateServiceTab(tab, focusTab = false) {
+    const widget = tab.closest('[data-service-tabs]');
+    if (!widget) return;
+    $$('[data-service-tab]', widget).forEach((item) => {
+      const active = item === tab;
+      item.classList.toggle('is-active', active);
+      item.setAttribute('aria-selected', active ? 'true' : 'false');
+      item.tabIndex = active ? 0 : -1;
+      const panel = document.getElementById(item.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !active;
+    });
+    if (focusTab) tab.focus({ preventScroll: true });
+    const scroll = $('#modal-scroll');
+    if (scroll) {
+      const widgetTop = widget.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop;
+      if (scroll.scrollTop > widgetTop + 4) scroll.scrollTo({ top: Math.max(0, widgetTop - 12), behavior: 'smooth' });
+    }
+  }
+
   function initModal() {
     modal = $('#block-modal');
     if (!modal) return;
@@ -1085,6 +1136,12 @@
         return;
       }
       if (modal.hidden) return;
+      const serviceTab = event.target.closest ? event.target.closest('[data-service-tab]') : null;
+      if (serviceTab && modal.contains(serviceTab)) {
+        event.preventDefault();
+        activateServiceTab(serviceTab);
+        return;
+      }
       const closer = event.target.closest ? event.target.closest('[data-modal-close]') : null;
       if (closer) {
         event.preventDefault();
@@ -1098,6 +1155,21 @@
         event.preventDefault();
         closeModal();
         return;
+      }
+      const currentTab = event.target && event.target.closest ? event.target.closest('[data-service-tab]') : null;
+      if (currentTab && ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+        const tabs = $$('[data-service-tab]', currentTab.closest('[data-service-tabs]'));
+        if (tabs.length) {
+          event.preventDefault();
+          const current = tabs.indexOf(currentTab);
+          let next = current;
+          if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = tabs.length - 1;
+          else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % tabs.length;
+          else next = (current - 1 + tabs.length) % tabs.length;
+          activateServiceTab(tabs[next], true);
+          return;
+        }
       }
       if (event.key !== 'Tab') return;
 

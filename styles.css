@@ -2135,6 +2135,58 @@ a.contact-item:hover { transform: translateX(3px); }
   line-height: 1.6;
   color: #35544a;
 }
+
+/* Переключатель направлений внутри модального окна (блок 08) */
+.service-tabs-widget { display: grid; gap: 14px; min-width: 0; }
+.service-tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+.service-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 13px 8px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(18, 74, 56, .12);
+  background: rgba(255, 255, 255, .62);
+  color: #2c4c40;
+  font-family: var(--font-accent);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: .005em;
+  text-align: left;
+  cursor: pointer;
+  transition: background .25s, color .25s, border-color .25s, box-shadow .25s, transform .25s var(--ease);
+}
+.service-tab:hover { background: #fff; transform: translateY(-1px); }
+.service-tab:focus-visible { outline: 2px solid #2f8b6c; outline-offset: 2px; }
+.service-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 9px;
+  background: #e7f3ec;
+  color: #1d6650;
+  transition: background .25s, color .25s;
+}
+.service-tab-icon .icon { width: 15px; height: 15px; }
+.service-tab.is-active {
+  background: #1b5544;
+  border-color: #1b5544;
+  color: #fff;
+  box-shadow: 0 14px 28px -18px rgba(18, 70, 54, .6);
+}
+.service-tab.is-active .service-tab-icon { background: rgba(255, 255, 255, .14); color: #d8f3e6; }
+.service-tab-panel { min-width: 0; animation: servicePanelIn .28s var(--ease); }
+.service-tab-panel[hidden] { display: none !important; }
+@keyframes servicePanelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .service-tab-panel { animation: none; }
+  .service-tab, .service-tab:hover { transition: none; transform: none; }
+}
 .program-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .program-tag {
   display: inline-flex; align-items: center; gap: 5px;
@@ -2409,6 +2461,10 @@ a.contact-item:hover { transform: translateX(3px); }
   .modal-foot { padding: 14px 16px 16px; }
   .modal-gallery .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .service-panel .modal-gallery { padding-top: 14px; }
+  .service-tabs { gap: 6px; }
+  .service-tab { min-height: 42px; padding: 7px 12px 7px 9px; gap: 7px; font-size: 10px; }
+  .service-tab-icon { width: 26px; height: 26px; border-radius: 8px; }
+  .service-tab-icon .icon { width: 14px; height: 14px; }
   .service-panel-head { gap: 10px; }
   .service-panel-icon { width: 38px; height: 38px; border-radius: 12px; }
   .service-panel-icon .icon { width: 19px; height: 19px; }
